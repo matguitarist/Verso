@@ -1,0 +1,26 @@
+# Verso
+
+> [English version](README.md)
+
+Tous les textes de vos apps et de vos jeux dans une seule fenêtre, l’anglais à côté de sa traduction, avec des
+suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
+
+- Lit les catalogues de textes d’Apple (`.xcstrings`) et les CSV de traduction Godot, dans autant de projets que vous voulez.
+- Ne change que le texte modifié : le reste du fichier reste identique, à l’octet près.
+- Propose vos propres traductions du même anglais, ou d’un anglais proche, de tous vos projets. Rien ne quitte votre Mac.
+- Trouve la ponctuation française à corriger, les variables perdues et l’anglais traduit de plusieurs façons.
+- Recherche et remplace dans tous les projets, avec un aperçu.
+
+macOS 26.4 ou ultérieur. En français et en anglais.
+
+## Compiler
+
+```sh
+./build.sh --open     # installe ~/Applications/Verso.app
+swift test
+tools/selftest.sh
+```
+
+## Licence
+
+MIT

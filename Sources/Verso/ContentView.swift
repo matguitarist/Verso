@@ -1,0 +1,212 @@
+import AppKit
+import AppTestKit
+import LogKitUI
+import SwiftUI
+import TextCatalogKit
+
+struct ContentView: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.openSettings) private var openSettings
+    @State private var isDropping = false
+
+    var body: some View {
+        @Bindable var model = model
+        NavigationSplitView {
+            ProjectSidebar()
+        } detail: {
+            detail
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            Task { await model.add(urls) }
+            return true
+        } isTargeted: { isDropping = $0 }
+        .overlay { if isDropping { DropHint() } }
+        .sheet(isPresented: $model.showReplace) {
+            ReplaceSheet()
+                .environment(model)
+                .themed()
+        }
+        .alert("Verso", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
+            Button("OK") { model.notice = nil }
+        } message: {
+            Text(model.notice ?? "")
+        }
+        .alert("This text changed in its file", isPresented: Binding(get: { model.conflict != nil }, set: { if !$0 { model.conflict = nil } }), presenting: model.conflict) { conflict in
+            Button("Keep Mine") { model.resolve(conflict, keepMine: true) }
+            Button("Use the File’s", role: .cancel) { model.resolve(conflict, keepMine: false) }
+        } message: { conflict in
+            Text("Yours: \(conflict.mine)\n\nIn the file now: \(conflict.theirs)")
+        }
+        .confirmationDialog("Remove \(model.projectToRemove?.name ?? "") from the list?",
+                            isPresented: Binding(get: { model.projectToRemove != nil }, set: { if !$0 { model.projectToRemove = nil } }), presenting: model.projectToRemove) { project in
+            Button("Remove from List") { Task { await model.remove(project) } }
+        } message: { _ in
+            Text("The project and its files stay on your Mac.")
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.checkFiles() }
+        .task {
+            if TestRun.isSeeded() { await SeedData.fill(model) } else { await model.load() }
+            SelfTest.runIfRequested(model: model)
+            Snapshot.runIfRequested(model: model, openSettings: openSettings)
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if model.sidebar == .log {
+            LogViewer(model: model.logViewer)
+                .navigationTitle("Log")
+        } else if model.hasProjects {
+            TextsPage()
+        } else {
+            ContentUnavailableView {
+                Label("No projects yet", systemImage: "character.book.closed")
+            } description: {
+                Text("Add a project’s folder, or a folder that holds several. Verso finds their String Catalogs and Godot translation files, and changes only the texts you edit.")
+            } actions: {
+                Button("Add Project…") { model.addWithPanel() }
+                    .buttonStyle(.borderedProminent)
+            }
+            .navigationTitle("Verso")
+        }
+    }
+}
+
+private struct DropHint: View {
+    var body: some View {
+        Label("Add to Verso", systemImage: "plus")
+            .font(.title2)
+            .padding(Space.xxl)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .allowsHitTesting(false)
+    }
+}
+
+private struct ProjectSidebar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        List(selection: $model.sidebar) {
+            Label("All Projects", systemImage: "square.stack")
+                .tag(SidebarItem.all)
+            Section("Projects") {
+                ForEach(model.projects) { project in
+                    Label(project.name, systemImage: "folder")
+                        .badge(model.toFix[project.path] ?? 0)
+                        .tag(SidebarItem.project(project.path))
+                        .help(project.path)
+                        .contextMenu {
+                            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([project.url]) }
+                            Divider()
+                            Button("Remove from List…") { model.projectToRemove = project }
+                        }
+                }
+            }
+            Section("Tools") {
+                Label("Log", systemImage: "list.bullet.rectangle")
+                    .tag(SidebarItem.log)
+            }
+        }
+        .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 320)
+        .toolbar {
+            ToolbarItem {
+                Button("Add Project…", systemImage: "plus") { model.addWithPanel() }
+                    .help("Add a project’s folder (⌘O)")
+            }
+        }
+    }
+}
+
+/// The list of texts, its filters, and the text being edited beside it.
+private struct TextsPage: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        @Bindable var model = model
+        VStack(spacing: 0) {
+            FilterBar()
+            Divider()
+            ZStack {
+                TextTable(model: model)
+                if model.visible.isEmpty { empty }
+            }
+        }
+        .inspector(isPresented: .constant(true)) {
+            EditorPanel()
+                .inspectorColumnWidth(min: 300, ideal: 360, max: 560)
+        }
+        .searchable(text: $model.search, prompt: Text("Search Keys and Texts"))
+        .navigationTitle(model.scopeName)
+        .navigationSubtitle(Text("\(model.visible.count) texts"))
+        .toolbar {
+            if model.library.languages.count > 1 {
+                ToolbarItem {
+                    Picker("Translation", selection: Binding(get: { model.language }, set: { model.setLanguage($0) })) {
+                        ForEach(model.library.languages, id: \.self) { Text(verbatim: AppModel.name(of: $0)).tag($0) }
+                    }
+                    .help("The language to translate into")
+                }
+            }
+            ToolbarItem {
+                Button("Find and Replace…", systemImage: "arrow.left.arrow.right") { model.showReplace = true }
+                    .help("Replace a word in many translations (⌥⌘F)")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var empty: some View {
+        if model.isLoading || !model.hasLoaded {
+            ProgressView("Reading texts…")
+        } else if !model.search.isEmpty {
+            ContentUnavailableView.search(text: model.search)
+        } else if model.filter == .all {
+            ContentUnavailableView("No texts here", systemImage: "doc.text", description: Text("This project has no text for this language."))
+        } else {
+            ContentUnavailableView("Nothing to do here", systemImage: "checkmark.circle", description: Text(model.filter.help))
+        }
+    }
+}
+
+private struct FilterBar: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Space.sm) {
+                ForEach(TextFilter.allCases) { filter in chip(filter).fixedSize() }
+            }
+            .padding(.horizontal, Space.margin)
+            .padding(.vertical, Space.sm)
+        }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func chip(_ filter: TextFilter) -> some View {
+        let isOn = model.filter == filter
+        let count = model.counts[filter] ?? 0
+        return Button { model.filter = filter } label: {
+            HStack(spacing: Space.xs) {
+                Text(filter.title)
+                if filter != .all, count > 0 {
+                    Text(count, format: .number)
+                        .monospacedDigit()
+                        .foregroundStyle(isOn ? AnyShapeStyle(Palette.onAccent.opacity(0.8)) : AnyShapeStyle(.secondary))
+                }
+            }
+            .font(.callout)
+            .lineLimit(1)
+            .foregroundStyle(isOn ? Palette.onAccent : .primary)
+            .padding(.horizontal, Space.md)
+            .frame(height: 24)
+            .background(isOn ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.quaternary.opacity(0.6)), in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .help(filter.help)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}

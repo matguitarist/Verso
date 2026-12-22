@@ -1,0 +1,67 @@
+import Foundation
+
+/// Two sample projects in /tmp, beside the test store, for snapshots and the self-test.
+enum SeedData {
+    static var folder: URL { Store.url.deletingPathExtension().appendingPathExtension("projects") }
+    static var catalog: URL { folder.appending(path: "Harbor/Localization/Localizable.xcstrings") }
+    static var table: URL { folder.appending(path: "Lighthouse/locale/strings.csv") }
+
+    static func fill(_ model: AppModel) async {
+        precondition(Store.isOverridden)
+        try? FileManager.default.removeItem(at: folder)
+        write(harbor, to: catalog)
+        write(lighthouse, to: table)
+        write("", to: folder.appending(path: "Harbor/.git/HEAD"))
+        write("", to: folder.appending(path: "Lighthouse/.git/HEAD"))
+        await model.add([folder])
+        model.sidebar = .all
+    }
+
+    private static func write(_ text: String, to url: URL) {
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? Data(text.utf8).write(to: url)
+    }
+
+    static func entry(_ key: String, _ french: String?, state: String = "translated", comment: String? = nil) -> String {
+        func quoted(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
+        var parts: [String] = []
+        if let comment { parts.append("      \"comment\" : \(quoted(comment))") }
+        if let french {
+            parts.append("""
+                  "localizations" : {
+                    "fr" : {
+                      "stringUnit" : {
+                        "state" : "\(state)",
+                        "value" : \(quoted(french))
+                      }
+                    }
+                  }
+            """)
+        }
+        return "    \(quoted(key)) : {\n" + parts.joined(separator: ",\n") + "\n    }"
+    }
+
+    static let harbor = "{\n  \"sourceLanguage\" : \"en\",\n  \"strings\" : {\n" + [
+        entry("%@ is ready", "%@ est prêt"),
+        entry("Add a boat", nil, comment: "A button at the top of the list of boats"),
+        entry("Cancel", "Annuler"),
+        entry("Choose a berth for %@", "Choisissez un quai"),
+        entry("Delete “%@”? This can’t be undone.", "Supprimer « %@ » ? Cette action est définitive."),
+        entry("Done", "Terminé"),
+        entry("Harbor master", "Capitaine de port", state: "needs_review"),
+        entry("Open the log", "Ouvrir le journal"),
+        entry("Save changes?", "Enregistrer les modifications ?"),
+        entry("Tides: %lld today", "Marées : %lld aujourd'hui"),
+    ].joined(separator: ",\n") + "\n  },\n  \"version\" : \"1.0\"\n}\n"
+
+    static let lighthouse = """
+    keys,en,fr
+    MENU_DONE,Done,OK
+    MENU_CANCEL,Cancel,Annuler
+    LAMP_LIT,"The lamp is lit, keeper.","La lampe est allumée, gardien."
+    ASK_SAVE,Save the changes?,
+    LAMP_OIL,Oil left: {oil},Huile restante\u{A0}: {oil}
+    OPEN_LOG,Open the logbook,Ouvrir le journal de bord
+
+    """
+}
