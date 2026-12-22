@@ -24,6 +24,7 @@ nonisolated struct Problems: OptionSet, Hashable, Sendable {
     static let punctuation = Problems(rawValue: 4)
     static let placeholders = Problems(rawValue: 8)
     static let versions = Problems(rawValue: 16)
+    static let terms = Problems(rawValue: 32)
 }
 
 /// A line of the list: one text, its translation, and what is wrong with it.
@@ -42,6 +43,7 @@ nonisolated struct TextRow: Identifiable, Sendable {
     var fixed: String?
     var lost: [String] = []
     var extra: [String] = []
+    var missedTerms: [Term] = []
     private var searched: [UInt8] = []
 
     var isReadOnly: Bool { generator != nil }
@@ -135,6 +137,11 @@ nonisolated struct Library: Sendable {
     private(set) var memory = TranslationMemory()
     private(set) var language = mainLanguage
     var accepted: Set<String> = []
+    private(set) var terms: [Term] = []
+    var acceptedTerms: Set<String> = []
+    /// The terms of the language shown.
+    private(set) var book = TermBook([], language: mainLanguage)
+    private(set) var words = WordList()
 
     /// Languages to translate into, French first.
     var languages: [String] {
@@ -142,10 +149,12 @@ nonisolated struct Library: Sendable {
         return [Self.mainLanguage] + all.subtracting([Self.mainLanguage]).sorted()
     }
 
-    @concurrent static func load(_ projects: [Project], language: String, accepted: Set<String>) async -> Library {
+    @concurrent static func load(_ projects: [Project], saved: SavedState) async -> Library {
         var library = Library()
-        library.language = language
-        library.accepted = accepted
+        library.language = saved.language
+        library.accepted = saved.accepted
+        library.terms = saved.terms ?? []
+        library.acceptedTerms = saved.acceptedTerms ?? []
         await withTaskGroup(of: ([FileRecord], [Failure]).self) { group in
             for project in projects { group.addTask { read(project) } }
             for await (records, failures) in group {
@@ -183,6 +192,27 @@ nonisolated struct Library: Sendable {
         memory = TranslationMemory()
         for row in rows { remember(row) }
         for english in byEnglish.keys { markVersions(of: english) }
+        words = WordList(rows.lazy.map(\.value))
+        book = TermBook(terms, language: self.language)
+        markTerms()
+    }
+
+    mutating func setTerms(_ terms: [Term]) {
+        self.terms = terms
+        book = TermBook(terms, language: language)
+        markTerms()
+    }
+
+    /// Looks for the terms again in every text.
+    mutating func markTerms() { for at in rows.indices { markTerms(at) } }
+
+    private mutating func markTerms(_ at: Int) {
+        let row = rows[at]
+        let missed = book.isEmpty || row.value.isEmpty || acceptedTerms.contains(row.english) ? []
+            : book.missed(english: row.english, translation: row.value, project: row.project.path)
+        if missed.isEmpty, row.missedTerms.isEmpty { return }
+        rows[at].missedTerms = missed
+        if missed.isEmpty { rows[at].problems.remove(.terms) } else { rows[at].problems.insert(.terms) }
     }
 
     /// Reads the texts again after an edit; the list keeps its order.
@@ -191,6 +221,8 @@ nonisolated struct Library: Sendable {
             guard let at = index[id], let record = records[id.file], let entry = record.file.entry(key: id.key, variation: id.variation),
                   let row = TextRow(entry: entry, in: record, language: language) else { continue }
             rows[at] = row
+            markTerms(at)
+            words.learn(row.value)
             remember(row)
             markVersions(of: row.english)
         }

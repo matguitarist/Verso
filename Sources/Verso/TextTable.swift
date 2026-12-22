@@ -212,10 +212,11 @@ private final class IconCell: NSTableCellView {
     required init?(coder: NSCoder) { nil }
 
     func show(_ problems: Problems) {
-        let filter = [TextFilter.missing, .placeholders, .punctuation, .review, .versions].first { $0.problem.map(problems.contains) == true }
+        let filter = [TextFilter.missing, .placeholders, .terms, .punctuation, .review, .versions].first { $0.problem.map(problems.contains) == true }
         let (symbol, color): (String, NSColor) = switch filter {
         case .missing: ("circle.dashed", .systemOrange)
         case .placeholders: ("exclamationmark.triangle.fill", .systemRed)
+        case .terms: ("character.book.closed", .systemOrange)
         case .punctuation: ("textformat.abc.dottedunderline", .systemOrange)
         case .review: ("eye", .systemBlue)
         case .versions: ("square.on.square", .tertiaryLabelColor)

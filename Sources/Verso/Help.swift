@@ -21,9 +21,24 @@ enum Help {
                     HelpShortcut("⌘Return", String(localized: "Save and go to the next text")),
                     HelpShortcut("Esc", String(localized: "Go back to the saved text")),
                     HelpShortcut("⌘1, ⌘2, ⌘3", String(localized: "Use a suggestion")),
+                    HelpShortcut("Tab", String(localized: "Finish the word being typed")),
+                    HelpShortcut("⌘4", String(localized: "Use Apple’s translation")),
+                    HelpShortcut("⌘J", String(localized: "Ask Claude for three versions")),
+                    HelpShortcut("⌘5, ⌘6, ⌘7", String(localized: "Use one of Claude’s versions")),
+                    HelpShortcut("⇧⌘J", String(localized: "Translate the selected texts with Claude")),
+                    HelpShortcut("⌘T", String(localized: "Add a term")),
                     HelpShortcut("⌘Z", String(localized: "Undo, in the file too")),
                     HelpShortcut("⌥⌘F", String(localized: "Find and replace")),
                 ]),
+            ]),
+            HelpArticle(id: "help", title: String(localized: "Terms, Apple and Claude"), symbol: "character.book.closed", sections: [
+                HelpSectionContent(bullets: [
+                    String(localized: "**Terms**: words you always translate the same way, for all projects or one, and names that stay in English. Verso lists the texts that use another word."),
+                    String(localized: "**Apple Translation**: made on this Mac. It is better with sentences than with single words."),
+                    String(localized: "**Claude**: three versions of a text, or a translation of each selected text, only when you ask. It needs an API key, in Settings."),
+                    String(localized: "**Tone**: Control-click a project to say how it speaks. Claude reads this note."),
+                ]),
+                HelpSectionContent(paragraphs: [String(localized: "Nothing Claude or Apple proposes is saved until you choose it.")]),
             ]),
             HelpArticle(id: "checks", title: String(localized: "Checks"), symbol: "checkmark.seal", sections: [
                 HelpSectionContent(bullets: [

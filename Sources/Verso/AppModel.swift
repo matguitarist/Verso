@@ -8,12 +8,13 @@ import TextCatalogKit
 enum SidebarItem: Hashable {
     case all
     case project(String)
+    case terms
     case log
 }
 
 /// Which texts the list shows.
 enum TextFilter: String, CaseIterable, Identifiable {
-    case all, missing, review, punctuation, placeholders, versions
+    case all, missing, review, punctuation, placeholders, versions, terms
 
     var id: String { rawValue }
 
@@ -25,6 +26,7 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .punctuation: String(localized: "Punctuation")
         case .placeholders: String(localized: "Placeholders")
         case .versions: String(localized: "Several Versions")
+        case .terms: String(localized: "Terms")
         }
     }
 
@@ -36,6 +38,7 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .punctuation: String(localized: "French spacing, quotes, apostrophes and ellipses to correct")
         case .placeholders: String(localized: "Translations that lost, added or swapped a part like %@ or {name}")
         case .versions: String(localized: "The same English translated in different ways")
+        case .terms: String(localized: "Translations that don’t use the word chosen in Terms")
         }
     }
 
@@ -47,6 +50,7 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .punctuation: .punctuation
         case .placeholders: .placeholders
         case .versions: .versions
+        case .terms: .terms
         }
     }
 }
@@ -56,6 +60,12 @@ nonisolated struct SavedState: Codable, Sendable {
     var projects: [Project] = []
     var accepted: Set<String> = []
     var language: String = Library.mainLanguage
+    // Added in 0.2: a list saved before has none of them.
+    var terms: [Term]?
+    /// The English whose translation is right without its terms.
+    var acceptedTerms: Set<String>?
+    /// How each project speaks, for Claude, by its folder.
+    var tones: [String: String]?
 }
 
 /// A text to save, with the translation it had when the person began: a file changed meanwhile is noticed.
@@ -79,7 +89,7 @@ final class AppModel {
     private(set) var isLoading = false
     private(set) var hasLoaded = false
 
-    var sidebar: SidebarItem? = .all { didSet { if sidebar != oldValue, sidebar != .log { saveDraft(); refilter(keepSelection: false) } } }
+    var sidebar: SidebarItem? = .all { didSet { if sidebar != oldValue, sidebar != .log, sidebar != .terms { saveDraft(); refilter(keepSelection: false) } } }
     var filter: TextFilter = .all { didSet { if filter != oldValue { saveDraft(); refilter() } } }
     var search = "" { didSet { if search != oldValue { saveDraft(); refilter() } } }
     var settingsTab = SettingsTab.general
@@ -104,6 +114,13 @@ final class AppModel {
     var conflict: Conflict?
     var showReplace = false
     var projectToRemove: Project?
+    var projectForTone: Project?
+    var batch: ClaudeBatch?
+    var termToEdit: Term?
+    /// Words that finish the one being typed.
+    private(set) var completions: [String] = []
+    /// A word clicked under the box, for the box to take.
+    private(set) var clickedWord: (count: Int, word: String) = (0, "")
 
     private struct Step {
         struct Part {
@@ -120,6 +137,7 @@ final class AppModel {
     private var redoSteps: [Step] = []
 
     let log: LogStore
+    let assistant: Assistant
     let logViewer: LogViewerModel
     private let store: JSONFile<SavedState>
     private var saved = SavedState()
@@ -127,6 +145,7 @@ final class AppModel {
     init(store url: URL, log: LogStore) {
         store = JSONFile(url)
         self.log = log
+        assistant = Assistant(log: log)
         logViewer = LogViewerModel(store: log)
         do {
             saved = try store.load(or: SavedState(), setAsideDamaged: true)
@@ -140,6 +159,8 @@ final class AppModel {
     private func saveState() {
         saved.projects = projects
         saved.accepted = library.accepted
+        saved.terms = library.terms
+        saved.acceptedTerms = library.acceptedTerms
         saved.language = library.language
         do { try store.save(saved) } catch {
             log.post(.error, "Could not save the list of projects: \(error.localizedDescription)", source: "Projects")
@@ -154,7 +175,7 @@ final class AppModel {
     func load() async {
         saveDraft()
         isLoading = true
-        let loaded = await Library.load(projects, language: saved.language, accepted: saved.accepted)
+        let loaded = await Library.load(projects, saved: saved)
         library = loaded
         isLoading = false
         hasLoaded = true
@@ -297,7 +318,9 @@ final class AppModel {
     private func readDraft() {
         draft = current?.value ?? ""
         draftBase = draft
+        completions = []
         findSuggestions()
+        assistant.show(current, language: language)
     }
 
     private func findSuggestions() {
@@ -325,8 +348,13 @@ final class AppModel {
     }
 
     func use(_ suggestion: Int) {
-        guard suggestions.indices.contains(suggestion), let row = current, !row.isReadOnly else { return }
-        let text = suggestions[suggestion].translation
+        guard suggestions.indices.contains(suggestion) else { return }
+        use(suggestions[suggestion].translation)
+    }
+
+    /// Puts a proposed translation in the box. It is saved like one typed there.
+    func use(_ text: String) {
+        guard let row = current, !row.isReadOnly else { return }
         draft = FrenchPunctuation.applies(to: language) ? FrenchPunctuation.check(text).fixed : text
         focusEditor()
     }
@@ -341,13 +369,21 @@ final class AppModel {
             return
         }
         let changes = fixable.compactMap { row in row.fixed.map { TextChange(id: row.id, value: $0, expected: row.value) } }
-        if !changes.isEmpty { save(changes, isReviewed: false) }
+        if !changes.isEmpty { save(changes, mark: .unchanged) }
     }
 
     func acceptVersions() {
         guard let row = current else { return }
         library.accepted.insert(row.english)
         library.markVersions(of: row.english)
+        saveState()
+        didEdit([])
+    }
+
+    func acceptTerms() {
+        guard let row = current else { return }
+        library.acceptedTerms.insert(row.english)
+        library.markTerms()
         saveState()
         didEdit([])
     }
@@ -364,7 +400,7 @@ final class AppModel {
 
     /// Writes texts to their files. A file that changed on disk is read again first; a text that changed there is never replaced without asking.
     @discardableResult
-    func save(_ changes: [TextChange], isReviewed: Bool = true) -> Bool {
+    func save(_ changes: [TextChange], mark: TextEdit.Mark = .reviewed) -> Bool {
         var parts: [Step.Part] = []
         var skipped = 0
         var succeeded = true
@@ -381,7 +417,7 @@ final class AppModel {
                         succeeded = false
                         continue
                     }
-                    edits.append(TextEdit(key: change.id.key, variation: change.id.variation, language: language, value: change.value, isReviewed: isReviewed))
+                    edits.append(TextEdit(key: change.id.key, variation: change.id.variation, language: language, value: change.value, mark: mark))
                     ids.append(change.id)
                 }
                 guard !edits.isEmpty else { continue }
@@ -446,6 +482,25 @@ final class AppModel {
         let query = Array(TextRow.folded(search.trimmingCharacters(in: .whitespaces)).utf8)
         return (scopePath == nil || row.project.path == scopePath) && (query.isEmpty || row.matches(query))
     }
+
+    // MARK: Kept with the projects
+
+    func changeTerms(_ terms: [Term]) {
+        library.setTerms(terms)
+        saveState()
+    }
+
+    func tone(of project: Project) -> String { saved.tones?[project.path] ?? "" }
+
+    func setTone(_ tone: String, of project: Project) {
+        let tone = tone.trimmingCharacters(in: .whitespacesAndNewlines)
+        saved.tones = (saved.tones ?? [:]).merging([project.path: tone]) { $1 }.filter { !$0.value.isEmpty }
+        saveState()
+    }
+
+    func setCompletions(_ words: [String]) { if completions != words { completions = words } }
+
+    func insert(_ word: String) { clickedWord = (clickedWord.count + 1, word) }
 
     // MARK: Files that change outside
 
@@ -545,7 +600,7 @@ final class AppModel {
 
     func replace(_ matches: [ReplaceMatch]) {
         saveDraft()
-        save(matches.map { TextChange(id: $0.id, value: $0.after, expected: $0.row.value) }, isReviewed: false)
+        save(matches.map { TextChange(id: $0.id, value: $0.after, expected: $0.row.value) }, mark: .unchanged)
         refilter()
     }
 }

@@ -161,6 +161,56 @@
         }
       }
     },
+    "%lld of %lld done. You can stop and keep the answers received." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textes traités : %1$lld sur %2$lld. Vous pouvez arrêter et garder les réponses reçues."
+          }
+        }
+      }
+    },
+    "%lld terms" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld term"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld terms"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld terme"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld termes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld texts" : {
       "localizations" : {
         "en" : {
@@ -281,6 +331,66 @@
         }
       }
     },
+    "%lld texts will be sent, with their comments, your terms and similar translations. No file or project name is sent." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld text will be sent, with its comment, your terms and similar translations. No file or project name is sent."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld texts will be sent, with their comments, your terms and similar translations. No file or project name is sent."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld texte sera envoyé, avec son commentaire, vos termes et des traductions proches. Aucun nom de fichier ni de projet n’est envoyé."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld textes seront envoyés, avec leurs commentaires, vos termes et des traductions proches. Aucun nom de fichier ni de projet n’est envoyé."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "**Apple Translation**: made on this Mac. It is better with sentences than with single words." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Traduction Apple** : faite sur ce Mac. Elle est meilleure avec les phrases qu’avec les mots seuls."
+          }
+        }
+      }
+    },
+    "**Claude**: three versions of a text, or a translation of each selected text, only when you ask. It needs an API key, in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Claude** : trois versions d’un texte, ou une traduction de chaque texte sélectionné, seulement quand vous le demandez. Il faut une clé API, dans les réglages."
+          }
+        }
+      }
+    },
     "**Placeholders**: a part the app fills in, like %@ or {name}, that is missing, added or in another order." : {
       "localizations" : {
         "fr" : {
@@ -311,12 +421,62 @@
         }
       }
     },
+    "**Terms**: words you always translate the same way, for all projects or one, and names that stay in English. Verso lists the texts that use another word." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Termes** : les mots que vous traduisez toujours de la même façon, pour tous les projets ou un seul, et les noms qui restent en anglais. Verso liste les textes qui emploient un autre mot."
+          }
+        }
+      }
+    },
+    "**Tone**: Control-click a project to say how it speaks. Claude reads this note." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Ton** : cliquez sur un projet en maintenant Contrôle pour dire comment il s’exprime. Claude lit cette note."
+          }
+        }
+      }
+    },
     "1 left" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 restant"
+          }
+        }
+      }
+    },
+    "A String Catalog marks them to review" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un catalogue de textes les marque à revoir"
+          }
+        }
+      }
+    },
+    "A seafaring adventure. Warm, a little old-fashioned." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une aventure en mer. Chaleureux, un peu à l’ancienne."
+          }
+        }
+      }
+    },
+    "API key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé API"
           }
         }
       }
@@ -371,6 +531,26 @@
         }
       }
     },
+    "Add Term…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un terme…"
+          }
+        }
+      }
+    },
+    "Add a Claude API key in Settings first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez d’abord une clé API Claude dans les réglages."
+          }
+        }
+      }
+    },
     "Add a project’s folder (⌘O)" : {
       "localizations" : {
         "fr" : {
@@ -387,6 +567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoutez le dossier d’un projet, ou un dossier qui en contient plusieurs. Verso y trouve les catalogues de textes d’Apple et les fichiers de traduction Godot, et ne change que les textes que vous modifiez."
+          }
+        }
+      }
+    },
+    "Add a term" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un terme"
+          }
+        }
+      }
+    },
+    "Add a word and its translation (⌘T)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un mot et sa traduction (⌘T)"
           }
         }
       }
@@ -441,6 +641,36 @@
         }
       }
     },
+    "Apple Translation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduction Apple"
+          }
+        }
+      }
+    },
+    "Ask Claude" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à Claude"
+          }
+        }
+      }
+    },
+    "Ask Claude for three versions" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander trois versions à Claude"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "fr" : {
@@ -477,6 +707,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez le dossier d’un projet, ou un dossier qui en contient plusieurs."
+          }
+        }
+      }
+    },
+    "Choose how a word is always translated, or a name that stays in English. Verso suggests it while you type, tells Claude, and lists the texts that use another word." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez comment un mot est toujours traduit, ou un nom qui reste en anglais. Verso le propose pendant la saisie, l’indique à Claude et liste les textes qui emploient un autre mot."
+          }
+        }
+      }
+    },
+    "Claude couldn’t answer: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude n’a pas pu répondre : %@"
+          }
+        }
+      }
+    },
+    "Claude declined to translate this." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude a refusé de traduire ce texte."
+          }
+        }
+      }
+    },
+    "Claude didn’t accept the API key. Check it in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude n’a pas accepté la clé API. Vérifiez-la dans les réglages."
+          }
+        }
+      }
+    },
+    "Claude had no answer to use, or kept the translations you have." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude n’a donné aucune réponse utilisable, ou a gardé vos traductions."
+          }
+        }
+      }
+    },
+    "Claude is asked only when you choose it, and each request is billed to your Claude Console account. It gets the text, its comment, the project’s tone, matching terms and similar translations, never a file or a project’s name. Anthropic keeps requests for 30 days." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude n’est interrogé que lorsque vous le demandez, et chaque demande est facturée à votre compte Claude Console. Il reçoit le texte, son commentaire, le ton du projet, les termes concernés et des traductions proches, jamais un fichier ni le nom d’un projet. Anthropic conserve les demandes 30 jours."
+          }
+        }
+      }
+    },
+    "Claude is busy. Try again in a minute." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude est occupé. Réessayez dans une minute."
+          }
+        }
+      }
+    },
+    "Claude is writing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude écrit…"
+          }
+        }
+      }
+    },
+    "Claude reads this note with each text of the project." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude lit cette note avec chaque texte du projet."
+          }
+        }
+      }
+    },
+    "Claude’s answer couldn’t be used. Try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse de Claude est inutilisable. Réessayez."
+          }
+        }
+      }
+    },
+    "Clearer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus clair"
           }
         }
       }
@@ -521,12 +861,42 @@
         }
       }
     },
+    "Delete" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
+    "Download…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger…"
+          }
+        }
+      }
+    },
     "Drop a project’s folder on the window, or a folder that holds several projects. Verso lists the texts of every String Catalog (.xcstrings) and Godot translation CSV it finds, and skips build folders." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déposez le dossier d’un projet sur la fenêtre, ou un dossier qui en contient plusieurs. Verso liste les textes de chaque catalogue Apple (.xcstrings) et de chaque CSV de traduction Godot qu’il trouve, sans regarder dans les dossiers de compilation."
+          }
+        }
+      }
+    },
+    "Edit Term…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier le terme…"
           }
         }
       }
@@ -611,6 +981,36 @@
         }
       }
     },
+    "Finish the word" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le mot"
+          }
+        }
+      }
+    },
+    "Finish the word (Tab)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le mot (Tab)"
+          }
+        }
+      }
+    },
+    "Finish the word being typed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le mot en cours"
+          }
+        }
+      }
+    },
     "Fix" : {
       "localizations" : {
         "fr" : {
@@ -657,6 +1057,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Général"
+          }
+        }
+      }
+    },
+    "Get a key in the Claude Console" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir une clé dans la Claude Console"
           }
         }
       }
@@ -741,6 +1151,16 @@
         }
       }
     },
+    "Made on this Mac, without internet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faite sur ce Mac, sans internet."
+          }
+        }
+      }
+    },
     "Marked to review. Saving a change marks it translated." : {
       "localizations" : {
         "fr" : {
@@ -791,12 +1211,32 @@
         }
       }
     },
+    "No new translation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune nouvelle traduction"
+          }
+        }
+      }
+    },
     "No projects yet" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun projet pour l’instant"
+          }
+        }
+      }
+    },
+    "No terms yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun terme pour l’instant"
           }
         }
       }
@@ -871,6 +1311,36 @@
         }
       }
     },
+    "Note" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Nothing Claude or Apple proposes is saved until you choose it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de ce que proposent Claude ou Apple n’est enregistré avant que vous le choisissiez."
+          }
+        }
+      }
+    },
+    "Nothing is saved yet. Untick the answers you don’t want." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est encore enregistré. Décochez les réponses dont vous ne voulez pas."
+          }
+        }
+      }
+    },
     "Nothing to do here" : {
       "localizations" : {
         "fr" : {
@@ -887,6 +1357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien : le mot est supprimé"
+          }
+        }
+      }
+    },
+    "Now: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actuellement : %@"
           }
         }
       }
@@ -1021,6 +1501,16 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer"
+          }
+        }
+      }
+    },
     "Remove %@ from the list?" : {
       "localizations" : {
         "fr" : {
@@ -1126,7 +1616,57 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rétablir"
+            "value" : "Revenir"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Save %lld Translations" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save %lld Translation"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save %lld Translations"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Enregistrer %lld traduction"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Enregistrer %lld traductions"
+                }
+              }
+            }
           }
         }
       }
@@ -1171,6 +1711,16 @@
         }
       }
     },
+    "Saved in the Keychain." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée dans le trousseau."
+          }
+        }
+      }
+    },
     "Search Keys and Texts" : {
       "localizations" : {
         "fr" : {
@@ -1211,6 +1761,66 @@
         }
       }
     },
+    "Send %lld Texts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Send %lld Text"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Send %lld Texts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Envoyer %lld texte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Envoyer %lld textes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Separate several right ones with commas, the best first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séparez les traductions justes par des virgules, la meilleure en premier."
+          }
+        }
+      }
+    },
+    "Settings…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages…"
+          }
+        }
+      }
+    },
     "Several Versions" : {
       "localizations" : {
         "fr" : {
@@ -1227,6 +1837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raccourcis"
+          }
+        }
+      }
+    },
+    "Shorter" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus court"
           }
         }
       }
@@ -1271,12 +1891,72 @@
         }
       }
     },
+    "Shows what will be sent before sending it (⇧⌘J)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre ce qui sera envoyé avant l’envoi (⇧⌘J)"
+          }
+        }
+      }
+    },
+    "Stays in English" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste en anglais"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêter"
+          }
+        }
+      }
+    },
     "Stop showing the different versions of this English text" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ne plus signaler les différentes versions de ce texte anglais"
+          }
+        }
+      }
+    },
+    "Suggest Apple’s translation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposer la traduction d’Apple"
+          }
+        }
+      }
+    },
+    "Terms" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termes"
+          }
+        }
+      }
+    },
+    "Terms, Apple and Claude" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termes, Apple et Claude"
           }
         }
       }
@@ -1461,12 +2141,82 @@
         }
       }
     },
+    "This text is right without the term" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce texte est juste sans le terme"
+          }
+        }
+      }
+    },
+    "Three plainer versions of the translation in the box" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois versions plus claires de la traduction en cours"
+          }
+        }
+      }
+    },
+    "Three shorter versions of the translation in the box" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois versions plus courtes de la traduction en cours"
+          }
+        }
+      }
+    },
+    "Three versions of this text, each with its reason (⌘J)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois versions de ce texte, chacune avec sa raison (⌘J)"
+          }
+        }
+      }
+    },
     "To Review" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "À revoir"
+          }
+        }
+      }
+    },
+    "Tone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton"
+          }
+        }
+      }
+    },
+    "Tone of %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton de %@"
+          }
+        }
+      }
+    },
+    "Tone…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton…"
           }
         }
       }
@@ -1481,12 +2231,52 @@
         }
       }
     },
+    "Translate Selection with Claude…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire la sélection avec Claude…"
+          }
+        }
+      }
+    },
     "Translate and Edit" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traduire et modifier"
+          }
+        }
+      }
+    },
+    "Translate the selected texts with Claude" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire les textes sélectionnés avec Claude"
+          }
+        }
+      }
+    },
+    "Translate with Claude" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire avec Claude"
+          }
+        }
+      }
+    },
+    "Translate with Claude…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduire avec Claude…"
           }
         }
       }
@@ -1507,6 +2297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traduction"
+          }
+        }
+      }
+    },
+    "Translations that don’t use the word chosen in Terms" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traductions qui n’emploient pas le mot choisi dans Termes"
           }
         }
       }
@@ -1561,6 +2361,36 @@
         }
       }
     },
+    "Use Apple’s Translation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la traduction d’Apple"
+          }
+        }
+      }
+    },
+    "Use Apple’s translation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la traduction d’Apple"
+          }
+        }
+      }
+    },
+    "Use Claude’s Version %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser la version %lld de Claude"
+          }
+        }
+      }
+    },
     "Use Suggestion %lld" : {
       "localizations" : {
         "fr" : {
@@ -1581,12 +2411,32 @@
         }
       }
     },
+    "Use one of Claude’s versions" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser une des versions de Claude"
+          }
+        }
+      }
+    },
     "Use the File’s" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prendre celui du fichier"
+          }
+        }
+      }
+    },
+    "Used In" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Employé dans"
           }
         }
       }
@@ -1607,6 +2457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aide Verso"
+          }
+        }
+      }
+    },
+    "Verso couldn’t reach Claude: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verso n’a pas pu joindre Claude : %@"
           }
         }
       }
@@ -1637,6 +2497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si un texte a changé dans son fichier pendant que vous le modifiiez, Verso demande lequel garder."
+          }
+        }
+      }
+    },
+    "When to use it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l’employer"
           }
         }
       }
@@ -1677,6 +2547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos traductions montre comment vous avez traduit le même anglais, ou un anglais proche, dans tous vos projets. Rien ne quitte votre Mac."
+          }
+        }
+      }
+    },
+    "Your terms: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos termes : %@"
           }
         }
       }
@@ -1734,6 +2614,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous"
+          }
+        }
+      }
+    },
+    "macOS translates on this Mac once the language is downloaded." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS traduit sur ce Mac une fois la langue téléchargée."
           }
         }
       }

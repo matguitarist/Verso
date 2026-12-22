@@ -20,6 +20,7 @@ struct SettingsView: View {
         Form {
             switch tab {
             case .general: GeneralSettings()
+            case .translation: TranslationSettings()
             case .appearance: AppearanceSettings()
             case .updates: UpdatesSection()
             }
@@ -32,13 +33,14 @@ struct SettingsView: View {
 
 /// The Settings tabs. Snapshot mode walks through every case.
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, appearance, updates
+    case general, translation, appearance, updates
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
         case .general: String(localized: "General")
+        case .translation: String(localized: "Translation")
         case .appearance: String(localized: "Appearance")
         case .updates: String(localized: "Updates")
         }
@@ -47,6 +49,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .general: "gearshape"
+        case .translation: "character.bubble"
         case .appearance: "paintpalette"
         case .updates: "arrow.triangle.2.circlepath"
         }

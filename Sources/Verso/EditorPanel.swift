@@ -1,5 +1,6 @@
 import SwiftUI
 import TextCatalogKit
+import Translation
 
 /// The text being edited: English, its translation, what to correct, and how it was translated elsewhere.
 struct EditorPanel: View {
@@ -13,11 +14,14 @@ struct EditorPanel: View {
                     english(row)
                     translation(row)
                     ProblemList(row: row)
+                    if !row.isReadOnly { ClaudeSection() }
                     SuggestionList()
+                    AppleSection()
                 }
                 .padding(Space.margin)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .translationTask(model.assistant.download) { session in await model.assistant.finishDownload(session) }
         } else if model.selection.count > 1 {
             ContentUnavailableView {
                 Label("\(model.selection.count) texts selected", systemImage: "checklist")
@@ -25,6 +29,9 @@ struct EditorPanel: View {
                 if model.fixable.isEmpty { Text("Select one text to edit it.") } else { Text("\(model.fixable.count) have punctuation to correct.") }
             } actions: {
                 if !model.fixable.isEmpty { Button("Fix Punctuation") { model.fixPunctuation() } }
+                Button("Translate with Claude…") { model.prepareBatch() }
+                    .disabled(model.askable.isEmpty)
+                    .help("Shows what will be sent before sending it (⇧⌘J)")
             }
         } else if model.filter == .punctuation, !model.visible.isEmpty {
             ContentUnavailableView("Select texts to correct", systemImage: "checklist", description: Text("⌘A selects every text in the list. Then choose Fix Punctuation. Undo puts them back."))
@@ -54,7 +61,8 @@ struct EditorPanel: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
-            TranslationEditor(text: $model.draft, isEditable: !row.isReadOnly, language: model.language, focus: model.editorFocus) { model.revertDraft() }
+            TranslationEditor(text: $model.draft, isEditable: !row.isReadOnly, language: model.language, focus: model.editorFocus,
+                              completion: model.completions.first, clicked: model.clickedWord, onType: { model.complete($0) }, onCancel: { model.revertDraft() })
                 .frame(height: min(260, max(88, CGFloat(row.english.count) / 40 * 22 + 44)))
                 .background(.background.secondary, in: shape)
                 .overlay(shape.strokeBorder(.separator, lineWidth: 1))
@@ -63,6 +71,7 @@ struct EditorPanel: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
+                WordStrip()
                 HStack(spacing: Space.sm) {
                     Spacer(minLength: 0)
                     Button("Revert") { model.revertDraft() }
@@ -128,6 +137,12 @@ private struct ProblemList: View {
                 if shown.contains(.review) {
                     note("eye", .blue, String(localized: "Marked to review. Saving a change marks it translated."))
                 }
+                if shown.contains(.terms) {
+                    note("character.book.closed", .orange, String(localized: "Your terms: \(row.missedTerms.map { "\($0.english) → \($0.staysEnglish ? $0.english : $0.translation)" }.joined(separator: ", "))")) {
+                        Button("All Fine") { model.acceptTerms() }
+                            .help("This text is right without the term")
+                    }
+                }
                 if shown.contains(.versions) {
                     note("square.on.square", .secondary, String(localized: "Translated in other ways elsewhere: see below.")) {
                         Button("All Fine") { model.acceptVersions() }
@@ -169,69 +184,5 @@ private struct ProblemList: View {
         if row.punctuation.contains(.englishQuotes) { found.append(String(localized: "quotes other than « »")) }
         let list = found.formatted(.list(type: .and).locale(.app))
         return list.prefix(1).uppercased() + list.dropFirst() + "."
-    }
-}
-
-private struct SuggestionList: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        if !model.suggestions.isEmpty {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text("Your Translations").font(.headline)
-                ForEach(Array(model.suggestions.enumerated()), id: \.element.id) { index, suggestion in
-                    SuggestionRow(index: index, suggestion: suggestion)
-                }
-            }
-        }
-    }
-}
-
-private struct SuggestionRow: View {
-    @Environment(AppModel.self) private var model
-    let index: Int
-    let suggestion: TranslationMemory.Suggestion
-    @State private var isHovered = false
-
-    var body: some View {
-        Button { model.use(index) } label: {
-            HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(verbatim: suggestion.translation)
-                        .lineLimit(4)
-                    if suggestion.score < 1 {
-                        Text(verbatim: suggestion.english)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                    }
-                    Text(verbatim: source)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                if index < 3 {
-                    Text(verbatim: "⌘\(index + 1)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .multilineTextAlignment(.leading)
-            .padding(Space.sm)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardBackground(Radius.control, highlighted: isHovered)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(model.current?.isReadOnly != false)
-        .onHover { isHovered = $0 }
-        .help("Put this translation in the box")
-    }
-
-    private var source: String {
-        let projects = suggestion.projects.prefix(3).joined(separator: ", ") + (suggestion.projects.count > 3 ? " +\(suggestion.projects.count - 3)" : "")
-        let closeness = suggestion.score < 1 ? suggestion.score.formatted(.percent.precision(.fractionLength(0)).locale(.app)) + " · " : ""
-        return closeness + projects + (suggestion.count > 1 ? " · \(suggestion.count) ×" : "")
     }
 }

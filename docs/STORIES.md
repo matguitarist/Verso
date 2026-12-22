@@ -71,14 +71,14 @@ As the user, I keep a list of words with their French, for all projects or one (
 Screens: terms
 Acceptance:
 - [unit] A text that uses another word for a term is reported.
-Status: todo
+Status: done
 
 ### S-009 Words suggested while typing
 As the user, I type "enr" and see "enregistrer" from my terms and translations; Tab accepts it.
-Screens: grid
+Screens: words
 Acceptance:
 - [unit] Words come from the terms first, then the memory, by how often they are used.
-Status: todo
+Status: done
 
 ### S-010 Apple Translation
 As the user, I see Apple's translation under my own, with the house spacing applied.
@@ -86,31 +86,31 @@ Screens: suggestions
 Acceptance:
 - [unit] Placeholders are marked to be left alone; an answer that lost one is not shown.
 - [self] Without the language installed, a button offers the download.
-Status: todo
+Status: done
 
 ### S-011 Ask Claude
 As the user, I press ⌘J for three versions of a text, each with a short reason.
-Screens: suggestions, settings-ai
+Screens: claude, settings-translation
 Acceptance:
 - [unit] The request holds only what the brief allows; no path or project name.
 - [live] A real key returns three versions with the same placeholders.
 - [self] No key, no network and a refused key each say what to do.
-Status: todo
+Status: done, except the [live] line: no key was at hand
 
 ### S-012 Translate a selection
 As the user, I select many texts, ask Claude, and accept or refuse each answer in a list.
-Screens: review
+Screens: batch, review
 Acceptance:
 - [self] Nothing is written before I accept; Stop keeps the answers already received.
 - [snap] The number of texts is shown before anything is sent.
-Status: todo
+Status: done
 
 ### S-013 Shorter, or clearer
 As the user, I ask for a shorter or plainer version of the French I have.
-Screens: suggestions
+Screens: claude
 Acceptance:
 - [self] The present text stays until I pick another.
-Status: todo
+Status: done
 
 ## M3 Every format (0.3.0)
 

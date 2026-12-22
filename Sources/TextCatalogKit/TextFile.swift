@@ -47,19 +47,36 @@ public struct Splice: Sendable, Equatable {
 }
 
 public struct TextEdit: Sendable, Equatable {
+    /// What a String Catalog says of the text after the edit; a CSV has no such state.
+    public enum Mark: Sendable {
+        /// A person chose this text: "translated".
+        case reviewed
+        /// A person has yet to read it closely: "needs_review".
+        case toReview
+        /// The state it had.
+        case unchanged
+
+        var state: String? {
+            switch self {
+            case .reviewed: "translated"
+            case .toReview: "needs_review"
+            case .unchanged: nil
+            }
+        }
+    }
+
     public let key: String
     public let variation: [String]
     public let language: String
     public let value: String
-    /// True when a person chose this text: a String Catalog then marks it translated. False keeps its state.
-    public let isReviewed: Bool
+    public let mark: Mark
 
-    public init(key: String, variation: [String] = [], language: String, value: String, isReviewed: Bool = true) {
+    public init(key: String, variation: [String] = [], language: String, value: String, mark: Mark = .reviewed) {
         self.key = key
         self.variation = variation
         self.language = language
         self.value = value
-        self.isReviewed = isReviewed
+        self.mark = mark
     }
 }
 

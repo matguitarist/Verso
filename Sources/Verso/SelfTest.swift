@@ -91,6 +91,7 @@ extension SelfTest {
             model.acceptVersions()
             check("All Fine stops showing the versions", model.counts[.versions] == 0, "\(model.counts)")
 
+            await assist(model)
             await speed(model)
         }
     }
@@ -108,7 +109,9 @@ extension SelfTest {
         let pick = clock.measure { model.select([model.library.rows[500].id]) }
         model.draft = "Autre"
         let save = clock.measure { model.saveDraft() }
-        let times = "read \(load), search \(search), clear \(clear), select \(pick), save \(save)"
+        let term = clock.measure { model.keep(Term(english: "harbor", translation: "havre", language: "fr")) }
+        check("a new term is looked for in every text", model.counts[.terms] ?? 0 >= 19_999, "\(model.counts)")
+        let times = "read \(load), search \(search), clear \(clear), select \(pick), save \(save), term \(term)"
         print("TIME", times)
         check("20,000 texts: a search, a selection and a save stay under a quarter of a second", [search, clear, pick, save].allSatisfy { $0 < .milliseconds(250) }, times)
     }

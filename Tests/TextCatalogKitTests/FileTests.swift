@@ -85,7 +85,7 @@ private func text(_ file: TextFile) -> String { String(decoding: file.bytes, as:
 
     @Test func aPunctuationFixKeepsTheState() throws {
         var file = try TextFile(format: .stringCatalog, bytes: bytes(Self.xcode))
-        try file.apply([TextEdit(key: "Done", language: "fr", value: "Fini", isReviewed: false)])
+        try file.apply([TextEdit(key: "Done", language: "fr", value: "Fini", mark: .unchanged)])
         #expect(file.entry(key: "Done")?.states["fr"] == "needs_review")
     }
 
@@ -223,7 +223,7 @@ private func text(_ file: TextFile) -> String { String(decoding: file.bytes, as:
                 texts += original.entries.count
                 // Every French text changed at once, then undone; then the same words written again.
                 let edits = original.entries.compactMap { entry in
-                    entry.otherForms.contains("fr") || !original.languages.contains("fr") ? nil : TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: (entry.values["fr"] ?? "") + " \"é\\", isReviewed: false)
+                    entry.otherForms.contains("fr") || !original.languages.contains("fr") ? nil : TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: (entry.values["fr"] ?? "") + " \"é\\", mark: .unchanged)
                 }
                 var file = original
                 let undo = try file.apply(edits)
@@ -231,7 +231,7 @@ private func text(_ file: TextFile) -> String { String(decoding: file.bytes, as:
                 for edit in edits.prefix(50) { #expect(file.entry(key: edit.key, variation: edit.variation)?.values["fr"] == edit.value) }
                 try file.undo(undo)
                 #expect(file.bytes == original.bytes, "\(found.url.path)")
-                try file.apply(original.entries.compactMap { entry in entry.values["fr"].map { TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: $0, isReviewed: false) } })
+                try file.apply(original.entries.compactMap { entry in entry.values["fr"].map { TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: $0, mark: .unchanged) } })
                 #expect(file.bytes == original.bytes, "rewriting \(found.url.path)")
                 for entry in original.entries {
                     guard let french = entry.values["fr"] else { continue }

@@ -42,6 +42,23 @@ public enum Placeholders {
         return String(String.UnicodeScalarView(scalars))
     }
 
+    /// The text cut into words and placeholders, for a translator that must leave the latter alone.
+    public static func pieces(of text: String) -> [(text: String, isPlaceholder: Bool)] {
+        let scalars = Array(text.unicodeScalars)
+        var pieces: [(String, Bool)] = []
+        var at = 0
+        func add(_ range: Range<Int>, _ isPlaceholder: Bool) {
+            if !range.isEmpty { pieces.append((String(String.UnicodeScalarView(scalars[range])), isPlaceholder)) }
+        }
+        for range in ranges(in: scalars) {
+            add(at..<range.lowerBound, false)
+            add(range, true)
+            at = range.upperBound
+        }
+        add(at..<scalars.count, false)
+        return pieces
+    }
+
     /// The ranges of the placeholders, so a replacement can leave them alone.
     static func ranges(in scalars: [Unicode.Scalar]) -> [Range<Int>] { tokens(in: scalars).map(\.range) }
 

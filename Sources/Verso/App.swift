@@ -87,6 +87,9 @@ private struct UndoButtons: View {
 private struct TextCommands: View {
     let model: AppModel
 
+    private var hasApple: Bool { if case .answer = model.assistant.apple { true } else { false } }
+    private var versions: [Claude.Version] { if case .versions(let versions) = model.assistant.claude { versions } else { [] } }
+
     var body: some View {
         Button("Edit Translation") { model.focusEditor() }
             .keyboardShortcut("e")
@@ -107,6 +110,23 @@ private struct TextCommands: View {
                 .keyboardShortcut(KeyEquivalent(Character(String(index + 1))))
                 .disabled(!model.suggestions.indices.contains(index) || model.current?.isReadOnly != false)
         }
+        Button("Use Apple’s Translation") { if case .answer(let text) = model.assistant.apple { model.use(text) } }
+            .keyboardShortcut("4")
+            .disabled(!hasApple || model.current?.isReadOnly != false)
+        ForEach(0..<3, id: \.self) { index in
+            Button("Use Claude’s Version \(index + 1)") { model.use(versions[index].text) }
+                .keyboardShortcut(KeyEquivalent(Character(String(index + 5))))
+                .disabled(!versions.indices.contains(index) || model.current?.isReadOnly != false)
+        }
+        Divider()
+        Button("Ask Claude") { model.askClaude() }
+            .keyboardShortcut("j")
+            .disabled(!model.canAskClaude)
+        Button("Translate Selection with Claude…") { model.prepareBatch() }
+            .keyboardShortcut("j", modifiers: [.command, .shift])
+            .disabled(model.askable.isEmpty)
+        Button("Add Term…") { model.newTerm() }
+            .keyboardShortcut("t")
         Divider()
         Button("Fix Punctuation") { model.fixPunctuation() }
             .keyboardShortcut("p", modifiers: [.command, .shift])

@@ -18,6 +18,10 @@ Shared rules for how every project is laid out and named:
 - Files a `tools/gen*` script writes are read-only here.
 - French rules are in `FrenchPunctuation`; every case it must leave alone (web addresses, times, code, tags) is a test.
 
+- Claude (`Claude.swift` makes the request and reads the answer, `Assistant` sends it) is asked only on a click. It never gets a path or a project's name: a unit test checks the request. An answer that lost a placeholder is dropped (`Claude.usable`). Nothing proposed is saved until the person takes it; a batch is saved "needs_review".
+- The API key is in the Keychain, in memory in test runs. Tests put their own answers in `Assistant.send`, `appleStatus` and `appleTranslate`: no network, no cost.
+- Terms, tones and All Fine marks are in `SavedState` (`projects.json`); a new field there is optional, so older lists still open.
+
 ## Layout
 
 - `Sources/TextCatalogKit/` files, memory, checks, project scan. No SwiftUI. Tests in `Tests/TextCatalogKitTests/`.

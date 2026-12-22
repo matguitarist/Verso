@@ -26,6 +26,9 @@ struct ContentView: View {
                 .environment(model)
                 .themed()
         }
+        .sheet(item: $model.batch) { BatchSheet(batch: $0).environment(model).themed() }
+        .sheet(item: $model.termToEdit) { TermSheet(term: $0).environment(model).themed() }
+        .sheet(item: $model.projectForTone) { ToneSheet(project: $0).environment(model).themed() }
         .alert("Verso", isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             Button("OK") { model.notice = nil }
         } message: {
@@ -56,6 +59,8 @@ struct ContentView: View {
         if model.sidebar == .log {
             LogViewer(model: model.logViewer)
                 .navigationTitle("Log")
+        } else if model.sidebar == .terms {
+            TermsPage()
         } else if model.hasProjects {
             TextsPage()
         } else {
@@ -98,12 +103,15 @@ private struct ProjectSidebar: View {
                         .help(project.path)
                         .contextMenu {
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([project.url]) }
+                            Button("Tone…") { model.projectForTone = project }
                             Divider()
                             Button("Remove from List…") { model.projectToRemove = project }
                         }
                 }
             }
             Section("Tools") {
+                Label("Terms", systemImage: "character.book.closed")
+                    .tag(SidebarItem.terms)
                 Label("Log", systemImage: "list.bullet.rectangle")
                     .tag(SidebarItem.log)
             }
@@ -175,7 +183,7 @@ private struct FilterBar: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Space.sm) {
-                ForEach(TextFilter.allCases) { filter in chip(filter).fixedSize() }
+                ForEach(TextFilter.allCases.filter { $0 != .terms || !model.terms.isEmpty }) { filter in chip(filter).fixedSize() }
             }
             .padding(.horizontal, Space.margin)
             .padding(.vertical, Space.sm)
@@ -200,7 +208,7 @@ private struct FilterBar: View {
             .font(.callout)
             .lineLimit(1)
             .foregroundStyle(isOn ? Palette.onAccent : .primary)
-            .padding(.horizontal, Space.md)
+            .padding(.horizontal, Space.sm)
             .frame(height: 24)
             .background(isOn ? AnyShapeStyle(Palette.accent) : AnyShapeStyle(.quaternary.opacity(0.6)), in: Capsule())
             .contentShape(Capsule())

@@ -9,19 +9,28 @@ enum SnapshotSamples {
 }
 
 /// Screenshot mode (tools/snap.sh): every page, state and Settings tab in light and dark.
-/// APP_SNAPSHOT_PAGES=texts,suggestions,punctuation,several,project,log,empty,replace,settings limits them.
+/// APP_SNAPSHOT_PAGES=texts,suggestions,claude,words,terms,punctuation,several,project,log,empty,replace,term,batch,review,settings limits them.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
         guard let run = SnapshotRun.requested(layoutData: { GridProbes.shared.layoutData(window: $0) }) else { return }
         Task {
             await run.start()
-            await run.shootPages(["texts", "suggestions", "punctuation", "several", "project", "log", "empty"]) { name in
+            prepare(model)
+            await run.shootPages(["texts", "suggestions", "claude", "words", "terms", "punctuation", "several", "project", "log", "empty"]) { name in
                 model.sidebar = .all
                 model.filter = .all
                 model.select([])
                 model.search = ""
                 switch name {
                 case "suggestions": select("ASK_SAVE", model)
+                case "claude":
+                    select("Add a boat", model)
+                    model.askClaude()
+                case "words":
+                    select("Open the log", model)
+                    model.draft = "Enr"
+                    model.complete("Enr")
+                case "terms": model.sidebar = .terms
                 case "punctuation":
                     model.filter = .punctuation
                     select("Delete “%@”? This can’t be undone.", model)
@@ -42,10 +51,30 @@ enum Snapshot {
                 SnapshotSamples.replacement = Replacement(find: "Ouvrir", with: "Afficher")
                 model.showReplace = true
             }, hide: { model.showReplace = false })
+            await run.shoot("term", window: { WindowShot.mainWindow()?.attachedSheet }, show: { model.termToEdit = model.terms.first }, hide: { model.termToEdit = nil })
+            let missing = model.library.rows.filter { $0.problems.contains(.missing) || $0.id.key == "Harbor master" }
+            model.select(Set(missing.map(\.id)))
+            await run.shoot("batch", window: { WindowShot.mainWindow()?.attachedSheet }, show: { model.prepareBatch() }, hide: { model.batch = nil })
+            model.assistant.send = { _ in (SeedData.claude(#"{"translations":[{"id":1,"text":"Ajouter un bateau"},{"id":2,"text":"Maître de port"}]}"#), 200) }
+            await run.shoot("review", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
+                model.prepareBatch()
+                if let batch = model.batch { model.start(batch) }
+            }, hide: { model.batch = nil })
             await run.shootSettings(tabs: SettingsTab.allCases.map(\.rawValue), open: { openSettings() },
                                     select: { tab in if let tab = SettingsTab(rawValue: tab) { model.settingsTab = tab } })
             run.finish()
         }
+    }
+
+    /// Terms and answers made here: no network, no language to download.
+    private static func prepare(_ model: AppModel) {
+        model.keep(Term(english: "berth", translation: "poste, quai", language: "fr", note: "Where a boat is moored"))
+        model.keep(Term(english: "log", translation: "journal de bord", language: "fr", project: model.projects.last?.path))
+        model.keep(Term(english: "Harbor", language: "fr", staysEnglish: true))
+        _ = model.assistant.saveKey("sample")
+        model.assistant.appleStatus = { _ in .installed }
+        model.assistant.appleTranslate = { text, _ in text == "Save the changes?" ? "Sauvegarder les modifications ?" : "Ajouter un bateau" }
+        model.assistant.send = { _ in (SeedData.claudeVersions, 200) }
     }
 
     private static func select(_ key: String, _ model: AppModel) {

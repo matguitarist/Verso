@@ -1,4 +1,5 @@
 import Foundation
+import TextCatalogKit
 
 /// Two sample projects in /tmp, beside the test store, for snapshots and the self-test.
 enum SeedData {
@@ -15,6 +16,20 @@ enum SeedData {
         write("", to: folder.appending(path: "Lighthouse/.git/HEAD"))
         await model.add([folder])
         model.sidebar = .all
+    }
+
+    static let versions = [
+        Claude.Version(text: "Ajouter un bateau", reason: "Le plus direct, comme vos autres boutons"),
+        Claude.Version(text: "Nouveau bateau", reason: "Plus court, courant en haut d’une liste"),
+        Claude.Version(text: "Inscrire un bateau", reason: "Si la liste est le registre du port"),
+    ]
+    static var claudeVersions: Data {
+        claude(String(decoding: (try? JSONEncoder().encode(["versions": versions])) ?? Data(), as: UTF8.self))
+    }
+
+    /// A reply of the Messages API that holds this JSON.
+    static func claude(_ text: String) -> Data {
+        (try? JSONSerialization.data(withJSONObject: ["stop_reason": "end_turn", "content": [["type": "text", "text": text]]])) ?? Data()
     }
 
     private static func write(_ text: String, to url: URL) {

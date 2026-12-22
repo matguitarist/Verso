@@ -90,7 +90,7 @@ struct CatalogLayout: Sendable {
             }
             // A substitution needs more than its words (argNum, formatSpecifier): it can't be made here.
             if path[step...].contains("substitutions") || path[..<step].last == "substitutions" { throw TextFileError.unsupported(edit.key) }
-            return [insert(name, value: unit(edit.value, below: path[(step + 1)...], depth: depth + 1), into: node, depth: depth)]
+            return [insert(name, value: unit(edit.value, state: edit.mark.state ?? "translated", below: path[(step + 1)...], depth: depth + 1), into: node, depth: depth)]
         }
         var splices: [Splice] = []
         if let value = node["value"] {
@@ -99,8 +99,8 @@ struct CatalogLayout: Sendable {
         } else {
             splices.append(insert("value", value: text(edit.value), into: node, depth: depth))
         }
-        if edit.isReviewed, let state = node["state"], state.string(in: bytes) != "translated" {
-            splices.append(Splice(range: state.range, bytes: Array("\"translated\"".utf8)))
+        if let state = node["state"], let name = edit.mark.state, state.string(in: bytes) != name {
+            splices.append(Splice(range: state.range, bytes: Array("\"\(name)\"".utf8)))
         }
         return splices
     }
@@ -108,11 +108,11 @@ struct CatalogLayout: Sendable {
     private func text(_ value: String) -> String { JSONText.encode(value, escapesSlashes: escapesSlashes) }
 
     /// A stringUnit inside the objects of path, written as Xcode does.
-    private func unit(_ value: String, below path: ArraySlice<String>, depth: Int) -> String {
+    private func unit(_ value: String, state: String, below path: ArraySlice<String>, depth: Int) -> String {
         guard let name = path.first else {
-            return object([("state", "\"translated\""), ("value", text(value))], depth: depth)
+            return object([("state", "\"\(state)\""), ("value", text(value))], depth: depth)
         }
-        return object([(name, unit(value, below: path.dropFirst(), depth: depth + 1))], depth: depth)
+        return object([(name, unit(value, state: state, below: path.dropFirst(), depth: depth + 1))], depth: depth)
     }
 
     private func object(_ members: [(String, String)], depth: Int) -> String {
