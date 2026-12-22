@@ -171,7 +171,7 @@ nonisolated struct Library: Sendable {
         return library
     }
 
-    private static func read(_ project: Project) -> ([FileRecord], [Failure]) {
+    static func read(_ project: Project) -> ([FileRecord], [Failure]) {
         guard FileManager.default.fileExists(atPath: project.path) else {
             return ([], [Failure(path: project.path, reason: String(localized: "The folder isn’t there any more."))])
         }

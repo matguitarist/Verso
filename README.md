@@ -12,7 +12,9 @@ already translated. A native Mac app.
 - Finds French punctuation to correct, placeholders that got lost, and one English text translated in several ways.
 - Keeps your terms: words always translated the same way, suggested while you type.
 - Shows Apple's translation, made on your Mac, and three versions from Claude when you ask (with your own API key).
+- Shows the lines of code that use a text, and opens them.
 - Finds and replaces across projects, with a preview.
+- A `verso` command for scripts and agents: `verso check` exits 1 when a text breaks a rule; `verso mcp` is an MCP server.
 
 macOS 26.4 or later. English and French.
 

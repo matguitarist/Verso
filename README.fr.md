@@ -12,7 +12,9 @@ suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 - Trouve la ponctuation française à corriger, les variables perdues et l’anglais traduit de plusieurs façons.
 - Garde vos termes : des mots toujours traduits de la même façon, proposés pendant la saisie.
 - Montre la traduction d’Apple, faite sur votre Mac, et trois versions de Claude quand vous le demandez (avec votre clé API).
+- Montre les lignes de code qui utilisent un texte, et les ouvre.
 - Recherche et remplace dans tous les projets, avec un aperçu.
+- Une commande `verso` pour les scripts et les agents : `verso check` renvoie 1 quand un texte enfreint une règle ; `verso mcp` est un serveur MCP.
 
 macOS 26.4 ou ultérieur. En français et en anglais.
 

@@ -58,9 +58,17 @@ enum SettingsTab: String, CaseIterable, Identifiable {
 
 private struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
+    @State private var allowsAgents = Agent.isAllowed
 
     var body: some View {
         Section("Language") { LanguagePicker() }
+        Section("Command Line") {
+            Toggle(isOn: $allowsAgents) {
+                Text("Let commands and agents use Verso")
+                Text("The verso command and Claude Code can then read, correct and save your texts. Undo works here.")
+            }
+            .onChange(of: allowsAgents) { Agent.isAllowed = allowsAgents }
+        }
         Section("Several Versions") {
             LabeledContent {
                 Button("Show Again") { model.forgetAccepted() }

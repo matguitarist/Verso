@@ -49,6 +49,7 @@ struct ContentView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.checkFiles() }
         .task {
             if TestRun.isSeeded() { await SeedData.fill(model) } else { await model.load() }
+            Agent.start(model)
             SelfTest.runIfRequested(model: model)
             Snapshot.runIfRequested(model: model, openSettings: openSettings)
         }

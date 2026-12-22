@@ -831,6 +831,16 @@
         }
       }
     },
+    "Command Line" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de commande"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "fr" : {
@@ -1151,6 +1161,16 @@
         }
       }
     },
+    "Let commands and agents use Verso" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisser les commandes et les agents utiliser Verso"
+          }
+        }
+      }
+    },
     "Log" : {
       "localizations" : {
         "fr" : {
@@ -1211,16 +1231,6 @@
         }
       }
     },
-    "No String Catalog or Godot translation CSV in that folder." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce dossier ne contient ni catalogue de textes Apple, ni CSV de traduction Godot."
-          }
-        }
-      }
-    },
     "No new translation" : {
       "localizations" : {
         "fr" : {
@@ -1261,6 +1271,16 @@
         }
       }
     },
+    "No translation file in that folder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun fichier de traduction dans ce dossier."
+          }
+        }
+      }
+    },
     "Not Translated" : {
       "localizations" : {
         "fr" : {
@@ -1277,6 +1297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Introuvable"
+          }
+        }
+      }
+    },
+    "Not found as it is written. The code may put its key together, or no longer use it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introuvable sous cette forme. Le code compose peut-être sa clé, ou ne l’utilise plus."
           }
         }
       }
@@ -2121,6 +2151,16 @@
         }
       }
     },
+    "The verso command and Claude Code can then read, correct and save your texts. Undo works here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La commande verso et Claude Code peuvent alors lire, corriger et enregistrer vos textes. Annuler fonctionne ici."
+          }
+        }
+      }
+    },
     "Their different translations aren’t shown as a problem." : {
       "localizations" : {
         "fr" : {
@@ -2447,6 +2487,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Employé dans"
+          }
+        }
+      }
+    },
+    "Used in the Code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans le code"
           }
         }
       }

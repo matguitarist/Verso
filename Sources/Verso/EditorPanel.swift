@@ -17,6 +17,7 @@ struct EditorPanel: View {
                     if !row.isReadOnly { ClaudeSection() }
                     SuggestionList()
                     AppleSection()
+                    CodeUsesSection()
                 }
                 .padding(Space.margin)
                 .frame(maxWidth: .infinity, alignment: .leading)

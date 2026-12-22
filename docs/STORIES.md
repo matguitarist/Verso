@@ -139,13 +139,13 @@ Status: done
 As the user, I let Claude Code list, check and fix texts through Verso.
 Acceptance:
 - [self] `verso check <project>` exits 1 when a text breaks a rule; a change shows in the window.
-Status: todo
+Status: done
 
 ### S-018 Where a text is used
 As the user, I see the lines of code that use a text, and open one.
 Acceptance:
 - [unit] Finds the key in Swift, Kotlin, C# and GDScript.
-Status: todo
+Status: done
 
 ## Later
 - Other languages' own rules (LogKit already has German and Spanish: picked in the toolbar since M1).

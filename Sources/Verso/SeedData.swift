@@ -13,6 +13,7 @@ enum SeedData {
         write(harbor, to: catalog)
         write(lighthouse, to: table)
         write("", to: folder.appending(path: "Harbor/.git/HEAD"))
+        write(code, to: folder.appending(path: "Harbor/Sources/BoatList.swift"))
         write("", to: folder.appending(path: "Lighthouse/.git/HEAD"))
         await model.add([folder])
         model.sidebar = .all
@@ -82,6 +83,15 @@ enum SeedData {
         entry("Save changes?", "Enregistrer les modifications ?"),
         entry("Tides: %lld today", "Marées : %lld aujourd'hui"),
     ].joined(separator: ",\n") + "\n  },\n  \"version\" : \"1.0\"\n}\n"
+
+    static let code = """
+    ContentUnavailableView("No boats", systemImage: "sailboat")
+    Button("Add a boat") { model.add() }
+        .help("Add a boat")
+    Button("Open the log") { model.showLog = true }
+    Text("Tides: \\(tides.count) today")
+
+    """
 
     static let lighthouse = """
     keys,en,fr

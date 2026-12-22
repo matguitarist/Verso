@@ -9,11 +9,11 @@ import TextCatalogKit
 //   APP_STORE=<file> Verso       another list of projects, in /tmp (tests, snapshots, self-test)
 //   APP_SEED=1 Verso             with APP_STORE: two sample projects, made in /tmp
 //   APP_SNAPSHOT=<dir> Verso     save a PNG of every page and Settings tab in light and dark mode, then quit
+//   Verso <command>              the command line (Agent.swift; build.sh links it as ~/.local/bin/verso)
 //   Verso --selftest             run the self-test and quit with 0 or 1 (tools/selftest.sh)
 //   APP_ACCENT=<id> Verso        run with another accent from Theme.all (UI/Theme.swift)
 //   APP_GRID=1 Verso             draw the 8 pt grid and the layout probes over the window
 
-@main
 struct VersoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model = Store.model
@@ -136,9 +136,9 @@ private struct TextCommands: View {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // Started from a terminal, the process is not a foreground app yet.
+        // Started from a terminal, the process is not a foreground app yet. Opened by macOS it is, or it stays behind for a command.
         NSApp.setActivationPolicy(.regular)
-        NSApp.activate()
+        if getppid() != 1 { NSApp.activate() }
         _ = AppUpdater.shared
     }
 

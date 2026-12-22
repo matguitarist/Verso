@@ -138,6 +138,7 @@ final class AppModel {
 
     let log: LogStore
     let assistant: Assistant
+    let codeUses = CodeUses()
     let logViewer: LogViewerModel
     private let store: JSONFile<SavedState>
     private var saved = SavedState()
@@ -181,6 +182,7 @@ final class AppModel {
         hasLoaded = true
         undoSteps = []
         redoSteps = []
+        codeUses.forget()
         for failure in loaded.failures { log.post(.error, "\(failure.path): \(failure.reason)", source: "Files") }
         log.post(.info, "Read \(loaded.rows.count) texts in \(loaded.records.count) files of \(projects.count) projects", source: "Files")
         refilter()
@@ -207,7 +209,7 @@ final class AppModel {
         let known = Set(projects.map(\.path))
         let new = found.filter { !known.contains($0.path) }
         guard !new.isEmpty else {
-            notice = found.isEmpty ? String(localized: "No String Catalog or Godot translation CSV in that folder.") : String(localized: "That project is already in the list.")
+            notice = found.isEmpty ? String(localized: "No translation file in that folder.") : String(localized: "That project is already in the list.")
             return
         }
         projects = (projects + new).sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -321,6 +323,7 @@ final class AppModel {
         completions = []
         findSuggestions()
         assistant.show(current, language: language)
+        codeUses.show(current, in: current.flatMap { library.records[$0.id.file] })
     }
 
     private func findSuggestions() {

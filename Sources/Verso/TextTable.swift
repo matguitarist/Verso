@@ -37,6 +37,7 @@ struct TextTable: NSViewRepresentable {
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.contentView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(context.coordinator, selector: #selector(Coordinator.fitColumns), name: NSView.frameDidChangeNotification, object: scroll.contentView)
         context.coordinator.table = table

@@ -65,6 +65,9 @@ fi
 xattr -cr "$app"
 [[ -d "$app/Contents/Frameworks/Sparkle.framework" ]] && codesign --force --deep --sign "$identity" "$app/Contents/Frameworks/Sparkle.framework" 2>&1 | grep -v "replacing existing signature" || true
 codesign --force --sign "$identity" "$app" 2>&1 | grep -v "replacing existing signature" || true
+# The command line is the app's own binary.
+mkdir -p "$HOME/.local/bin"
+ln -sf "$app/Contents/MacOS/$name" "$HOME/.local/bin/verso"
 echo "installed $app (signed: ${identity})"
 
 if [[ " $* " == *" --open "* ]]; then

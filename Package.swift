@@ -13,6 +13,8 @@ let package = Package(
         .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
         // The list of projects in one JSON file.
         .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
+        // The verso command and its MCP server, over a socket only this user can open.
+        .package(url: "https://github.com/matguitarist/AgentKit", from: "0.2.0"),
     ],
     targets: [
         // Reads and writes text catalogs, remembers translations, checks French. No SwiftUI.
@@ -23,7 +25,8 @@ let package = Package(
                            .product(name: "AppShellUpdates", package: "AppShellKit"),
                            .product(name: "LogKitUI", package: "LogKit"),
                            .product(name: "AppTestKit", package: "AppTestKit"),
-                           .product(name: "FileKit", package: "FileKit")],
+                           .product(name: "FileKit", package: "FileKit"),
+                           .product(name: "AgentKit", package: "AgentKit")],
             // App code runs on the main thread unless you say otherwise.
             swiftSettings: [.defaultIsolation(MainActor.self)],
             // Sparkle.framework sits in Contents/Frameworks (build.sh copies it).

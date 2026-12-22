@@ -220,6 +220,11 @@ private func text(_ file: TextFile) -> String { String(decoding: file.bytes, as:
             for found in ProjectScanner.files(in: project) {
                 let original = try TextFile(contentsOf: found.url)
                 files += 1
+                if found.generator == nil {
+                    let picked = stride(from: 0, to: original.entries.count, by: max(1, original.entries.count / 12)).map { original.entries[$0] }
+                    let missed = picked.filter { !CodeSearch.patterns(for: $0.key, format: original.format).isEmpty && CodeSearch.uses(of: $0.key, format: original.format, in: project, limit: 1).isEmpty }
+                    print("USES \(original.format) \(project.lastPathComponent)/\(found.url.lastPathComponent) missed \(missed.count) of \(picked.count): \(missed.prefix(4).map(\.key))")
+                }
                 if original.format != .stringCatalog { print("FILE \(original.format) \(project.lastPathComponent)/\(found.url.lastPathComponent) \(original.entries.count) \(found.generator ?? "")") }
                 texts += original.entries.count
                 // Every French text changed at once, then undone; then the same words written again.

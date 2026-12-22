@@ -76,7 +76,7 @@ public enum ProjectScanner {
 
     private static func files(directlyIn url: URL) -> [URL] { contents(url).filter { $0.pathExtension == "xcstrings" } }
 
-    private static func walk(_ folder: URL, visit: (URL) -> Void) {
+    static func walk(_ folder: URL, visit: (URL) -> Void) {
         for url in contents(folder) {
             if isFolder(url) {
                 if !skipped.contains(url.lastPathComponent), !["app", "bundle", "framework"].contains(url.pathExtension) { walk(url, visit: visit) }

@@ -23,6 +23,9 @@ Shared rules for how every project is laid out and named:
 - The API key is in the Keychain, in memory in test runs. Tests put their own answers in `Assistant.send`, `appleStatus` and `appleTranslate`: no network, no cost.
 - Terms, tones and All Fine marks are in `SavedState` (`projects.json`); a new field there is optional, so older lists still open.
 
+- Commands (`AgentCommands.swift`, AgentKit) run in the app through the window's own functions; `Agent.router` refuses them until the person allows them (Settings, General), and saves go through `saveForAgent`, which throws what the window would ask. `verso check` (`CheckCommand`) works without the app. A new command is also added to `.claude/skills/verso/SKILL.md`.
+- `CodeSearch` finds a key in Swift, Kotlin, C# and Godot files; a new format needs its pattern there.
+
 ## Layout
 
 - `Sources/TextCatalogKit/` files, memory, checks, project scan. No SwiftUI. Tests in `Tests/TextCatalogKitTests/`.
