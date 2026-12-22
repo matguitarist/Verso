@@ -30,7 +30,7 @@ Shared rules for how every project is laid out and named:
 
 - `Sources/TextCatalogKit/` files, memory, checks, project scan. No SwiftUI. Tests in `Tests/TextCatalogKitTests/`.
 - `Sources/Verso/` the app. `Library` (every line, made off the main thread), `AppModel` (list, draft, save, undo), `TextTable` (NSTableView: 20,000 lines), `EditorPanel`.
-- `build.sh` builds, signs and installs `~/Applications/Verso.app`. Release: `tools/release.sh` (`release.conf`); it needs a Sparkle key first.
+- `build.sh` builds, signs and installs `~/Applications/Verso.app`. Release: `tools/release.sh` (`release.conf`); the update key is the Keychain account `verso`.
 
 ## Checks specific to this app
 

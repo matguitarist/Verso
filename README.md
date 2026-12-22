@@ -16,7 +16,15 @@ already translated. A native Mac app.
 - Finds and replaces across projects, with a preview.
 - A `verso` command for scripts and agents: `verso check` exits 1 when a text breaks a rule; `verso mcp` is an MCP server.
 
-macOS 26.4 or later. English and French.
+[Download the latest version](https://github.com/matguitarist/Verso/releases/latest/download/Verso.dmg) (macOS 26.4 or later,
+in English and French). Verso then updates itself.
+
+For the `verso` command, with Verso in Applications:
+
+```sh
+mkdir -p ~/.local/bin
+ln -sf /Applications/Verso.app/Contents/MacOS/Verso ~/.local/bin/verso     # a folder in your PATH
+```
 
 ## Build
 

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- The recto: a page with two lines of text cut out, its corner turned. -->
+  <path fill="#fff" fill-rule="evenodd" d="M326 192H698A64 64 0 0 1 762 256V512L450 824H326A64 64 0 0 1 262 760V256A64 64 0 0 1 326 192ZM374 284H650A28 28 0 0 1 650 340H374A28 28 0 0 1 374 284ZM374 396H530A28 28 0 0 1 530 452H374A28 28 0 0 1 374 396Z"/>
+</svg>

@@ -22,7 +22,7 @@ enum AgentCommands {
                               .init(name: "search", help: "only texts whose key, English or translation contains this"),
                               .init(name: "limit", kind: .integer, help: "at most this many (default 50)"),
                               .init(name: "offset", kind: .integer, help: "skip this many, for the next page")],
-                     example: "verso text list --project Lagoon --problem missing --json", readOnly: true) { args, model in
+                     example: "verso text list --project MyApp --problem missing --json", readOnly: true) { args, model in
             var rows = try rows(args, model)
             if let names = args.string("problem") {
                 let wanted: Problems = try names.split(separator: ",").reduce(into: []) { $0.insert(try TextJSON.problem(String($1))) }
@@ -62,7 +62,7 @@ enum AgentCommands {
         },
         AgentCommand(name: "text fix", summary: "Correct the French punctuation of a project's texts: spaces, quotes, apostrophes, ellipses.",
                      params: [.init(name: "project", required: true, help: "the project's name or folder")],
-                     example: "verso text fix --project Lagoon --yes --json", destructive: true, timeout: 120) { args, model in
+                     example: "verso text fix --project MyApp --yes --json", destructive: true, timeout: 120) { args, model in
             let rows = try rows(args, model).filter { $0.fixed != nil && !$0.isReadOnly }
             let items = rows.map { ["key": $0.id.key, "translation": $0.value, "fixed": $0.fixed ?? ""] as JSONObject }
             if args.confirmed, !rows.isEmpty {
@@ -71,7 +71,7 @@ enum AgentCommands {
             return ["changed": args.confirmed, "count": rows.count, "items": items]
         },
         AgentCommand(name: "text open", summary: "Select a text in Verso's window.", params: [key, project, form],
-                     example: "verso text open HUD_GOLD --project TradeWind") { args, model in
+                     example: "verso text open HUD_GOLD --project MyGame") { args, model in
             let row = try find(args, model)
             model.reveal(row.id)
             return TextJSON.row(row)

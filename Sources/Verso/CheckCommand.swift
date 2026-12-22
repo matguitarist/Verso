@@ -14,7 +14,7 @@ enum CheckCommand {
       --only        only these, separated by commas: missing, placeholders, punctuation, review
 
     Exits 0 when every text is fine, 1 when one breaks a rule, 2 or 3 when there is nothing to check.
-    Example: verso check ~/Developer/Lagoon --only missing
+    Example: verso check ~/Developer/MyApp --only missing
     """
 
     static func run(_ words: [String], json: Bool, out: (String) -> Void = { print($0) }) -> Int32 {

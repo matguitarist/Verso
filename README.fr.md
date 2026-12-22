@@ -16,7 +16,15 @@ suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 - Recherche et remplace dans tous les projets, avec un aperçu.
 - Une commande `verso` pour les scripts et les agents : `verso check` renvoie 1 quand un texte enfreint une règle ; `verso mcp` est un serveur MCP.
 
-macOS 26.4 ou ultérieur. En français et en anglais.
+[Télécharger la dernière version](https://github.com/matguitarist/Verso/releases/latest/download/Verso.dmg) (macOS 26.4 ou
+ultérieur, en français et en anglais). Verso se met ensuite à jour tout seul.
+
+Pour la commande `verso`, avec Verso dans Applications :
+
+```sh
+mkdir -p ~/.local/bin
+ln -sf /Applications/Verso.app/Contents/MacOS/Verso ~/.local/bin/verso     # un dossier de votre PATH
+```
 
 ## Compiler
 

@@ -67,7 +67,7 @@ Status: done
 ## M2 Words and AI (0.2.0)
 
 ### S-008 Terms
-As the user, I keep a list of words with their French, for all projects or one (TradeWind: hold = cale).
+As the user, I keep a list of words with their French, for all projects or one (a sailing game: hold = cale).
 Screens: terms
 Acceptance:
 - [unit] A text that uses another word for a term is reported.
@@ -128,7 +128,7 @@ Acceptance:
 Status: done
 
 ### S-016 Godot characters
-As the user, I edit the names and lines TradeWind keeps in `.tres` files (`LocalText`).
+As the user, I edit the names and lines a game keeps in `.tres` files (`LocalText`).
 Acceptance:
 - [unit] Only `english` and `french` change; Godot loads the file after.
 Status: done

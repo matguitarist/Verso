@@ -8,7 +8,7 @@ Editing `.xcstrings` in Xcode, `strings.xml`, `Strings.cs` and Godot's `strings.
 `python3` script for each batch of French.
 
 ## What the numbers say (measured 2026-12-22, my own projects)
-- 60 files, about 18,700 texts: 14,900 in 43 `.xcstrings`, 2,600 in 13 Android `strings.xml`, 850 in 3 `Strings.cs`, 394 in TradeWind's CSV.
+- 60 files, about 18,700 texts: 14,900 in 43 `.xcstrings`, 2,600 in 13 Android `strings.xml`, 850 in 3 `Strings.cs`, 394 in a game's CSV.
 - Only 5 texts have no French, so finding gaps is not the main job.
 - 2,324 English texts are used in two projects or more: a translation memory has plenty to offer from the first day.
 - 407 English texts have two or more different French versions ("The new language applies after a restart." has four).
