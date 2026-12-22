@@ -457,9 +457,8 @@ final class AppModel {
     }
 
     private func write(_ record: inout FileRecord) throws {
-        // Through a link, the file it leads to is replaced, not the link.
-        try Data(record.file.bytes).write(to: record.url.resolvingSymlinksInPath(), options: .atomic)
-        record.modified = FileRecord.modificationDate(record.url)
+        try record.file.write(to: record.url)
+        record.modified = record.modifiedOnDisk
         library.records[record.path] = record
     }
 
@@ -506,10 +505,9 @@ final class AppModel {
 
     private func reloadIfChanged(_ path: String) throws {
         guard var record = library.records[path] else { return }
-        let bytes = [UInt8](try Data(contentsOf: record.url))
-        guard bytes != record.file.bytes else { return }
-        record.file = try TextFile(format: record.file.format, bytes: bytes)
-        record.modified = FileRecord.modificationDate(record.url)
+        guard try record.file.bytesOnDisk(at: record.url) != record.file.bytes else { return }
+        record.file = try TextFile(contentsOf: record.url)
+        record.modified = record.modifiedOnDisk
         library.records[path] = record
         library.rebuild()
         readAgain = true
@@ -519,14 +517,16 @@ final class AppModel {
     /// When Verso comes to the front: reads the files another app changed. A draft stays, and is compared when it is saved.
     func checkFiles() {
         guard hasLoaded, !isLoading else { return }
-        let changed = library.records.values.filter { FileRecord.modificationDate($0.url) != $0.modified }.map(\.path)
+        let changed = library.records.values.filter { $0.modifiedOnDisk != $0.modified }.map(\.path)
         guard !changed.isEmpty else { return }
         let kept = (draft: draft, base: draftBase, isChanged: isDraftChanged, id: current?.id)
         for path in changed {
             do { try reloadIfChanged(path) } catch {
                 log.post(.error, "Could not read it again: \(error.localizedDescription)", source: "Files", date: .now, detail: path)
             }
-            library.records[path]?.modified = FileRecord.modificationDate(URL(filePath: path))
+            // Read before writing: the library can't be read while it is being changed.
+            let modified = library.records[path]?.modifiedOnDisk
+            library.records[path]?.modified = modified
         }
         readAgain = false
         refilter()
@@ -554,7 +554,7 @@ final class AppModel {
     /// Puts bytes back, only in files that are exactly as Verso left them.
     private func perform(_ step: Step) -> Step? {
         for part in step.parts {
-            guard let record = library.records[part.file], let disk = try? Data(contentsOf: record.url), SHA256.hash(data: disk) == part.hash,
+            guard let record = library.records[part.file], let disk = try? record.file.bytesOnDisk(at: record.url), SHA256.hash(data: disk) == part.hash,
                   SHA256.hash(data: record.file.bytes) == part.hash else {
                 notice = String(localized: "\(URL(filePath: part.file).lastPathComponent) changed since, so this can’t be undone here.")
                 return nil

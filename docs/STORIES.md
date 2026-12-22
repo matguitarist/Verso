@@ -118,20 +118,20 @@ Status: done
 As the user, I edit `values/strings.xml` and `values-fr/strings.xml` as one list.
 Acceptance:
 - [unit] Same bytes after reading and writing; `\'` and plurals are kept.
-Status: todo
+Status: done
 
 ### S-015 C#
 As the user, I edit the English and French tables of `Strings.cs`.
 Acceptance:
 - [unit] Same bytes after reading and writing; comments stay.
 - [unit] Files a script generates are read-only and name their source.
-Status: todo
+Status: done
 
 ### S-016 Godot characters
 As the user, I edit the names and lines TradeWind keeps in `.tres` files (`LocalText`).
 Acceptance:
 - [unit] Only `english` and `french` change; Godot loads the file after.
-Status: todo
+Status: done
 
 ## M4 Speed (0.4.0)
 

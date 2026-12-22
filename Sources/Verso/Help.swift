@@ -6,7 +6,7 @@ enum Help {
         [
             HelpArticle(id: "start", title: String(localized: "Projects and Files"), symbol: "folder", sections: [
                 HelpSectionContent(paragraphs: [
-                    String(localized: "Drop a project’s folder on the window, or a folder that holds several projects. Verso lists the texts of every String Catalog (.xcstrings) and Godot translation CSV it finds, and skips build folders."),
+                    String(localized: "Drop a project’s folder on the window, or a folder that holds several projects. Verso lists the texts of every translation file it finds (Apple .xcstrings, Android strings.xml, C# Strings.cs, Godot .csv and .tres), and skips build folders."),
                     String(localized: "The files in your projects stay the source. Saving a text changes only that text: the rest of the file stays the same."),
                     String(localized: "When a text changed in its file while you were editing it, Verso asks which one to keep."),
                 ]),

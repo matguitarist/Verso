@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where every cell of a Godot translation CSV is: keys in the first column, one language per column.
-struct CSVLayout: Sendable {
+struct CSVLayout: FileLayout {
     struct Cell: Sendable {
         let range: Range<Int>
         let isQuoted: Bool
@@ -42,7 +42,7 @@ struct CSVLayout: Sendable {
         }
         let layout = CSVLayout(rows: rows, columns: Dictionary(columns.map { ($0.name, $0.index) }, uniquingKeysWith: { first, _ in first }), separator: separator)
         return .init(sourceLanguage: source.name, languages: [source.name] + columns.map(\.name).filter { $0 != source.name },
-                     entries: entries, layout: .csv(layout))
+                     entries: entries, layout: layout)
     }
 
     func splices(for edit: TextEdit, in bytes: [UInt8]) throws -> [Splice] {

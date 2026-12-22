@@ -18,6 +18,20 @@ enum SeedData {
         model.sidebar = .all
     }
 
+    static var buoy: URL { folder.appending(path: "Buoy") }
+
+    /// A third project with the files of an Android app, a C# app and a Godot game.
+    static func addBuoy(_ model: AppModel) async {
+        let resources = "<resources>\n    <string name=\"%\">$</string>\n</resources>\n"
+        write(resources.replacingOccurrences(of: "%", with: "light").replacingOccurrences(of: "$", with: "Turn on the light"), to: buoy.appending(path: "android/res/values/strings.xml"))
+        write(resources.replacingOccurrences(of: "%", with: "light").replacingOccurrences(of: "$", with: "Allumer"), to: buoy.appending(path: "android/res/values-fr/strings.xml"))
+        write("Dictionary<string, string> En = new()\n{\n    [\"Bell\"] = \"Ring the bell\",\n};\nDictionary<string, string> Fr = new()\n{\n};\n", to: buoy.appending(path: "src/Strings.cs"))
+        write("[gd_resource type=\"Resource\" format=3]\n\n[sub_resource type=\"Resource\" id=\"name\"]\nenglish = \"The keeper\"\nfrench = \"Le gardien\"\n\n[resource]\nid = &\"keeper\"\n",
+              to: buoy.appending(path: "data/keeper.tres"))
+        write("", to: buoy.appending(path: ".git/HEAD"))
+        await model.add([buoy])
+    }
+
     static let versions = [
         Claude.Version(text: "Ajouter un bateau", reason: "Le plus direct, comme vos autres boutons"),
         Claude.Version(text: "Nouveau bateau", reason: "Plus court, courant en haut d’une liste"),

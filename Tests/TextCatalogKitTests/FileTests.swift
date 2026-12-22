@@ -220,10 +220,11 @@ private func text(_ file: TextFile) -> String { String(decoding: file.bytes, as:
             for found in ProjectScanner.files(in: project) {
                 let original = try TextFile(contentsOf: found.url)
                 files += 1
+                if original.format != .stringCatalog { print("FILE \(original.format) \(project.lastPathComponent)/\(found.url.lastPathComponent) \(original.entries.count) \(found.generator ?? "")") }
                 texts += original.entries.count
                 // Every French text changed at once, then undone; then the same words written again.
                 let edits = original.entries.compactMap { entry in
-                    entry.otherForms.contains("fr") || !original.languages.contains("fr") ? nil : TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: (entry.values["fr"] ?? "") + " \"é\\", mark: .unchanged)
+                    entry.otherForms.contains("fr") || !original.languages.contains("fr") ? nil : TextEdit(key: entry.key, variation: entry.variation, language: "fr", value: (entry.values["fr"] ?? "") + " \"é\\'\n", mark: .unchanged)
                 }
                 var file = original
                 let undo = try file.apply(edits)

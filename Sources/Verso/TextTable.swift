@@ -157,7 +157,7 @@ struct TextTable: NSViewRepresentable {
             func add(_ title: String, _ action: Selector) {
                 let item = menu.addItem(withTitle: title, action: action, keyEquivalent: "")
                 item.target = self
-                item.representedObject = row.id.key.isEmpty ? nil : [row.id.key, row.english, row.id.file]
+                item.representedObject = row.id.key.isEmpty ? nil : [row.id.key, row.english, model.library.records[row.id.file].map { $0.file.url(at: $0.url, language: model.language).path } ?? row.id.file]
             }
             add(String(localized: "Copy Key"), #selector(copyKey))
             add(String(localized: "Copy English"), #selector(copyEnglish))

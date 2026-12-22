@@ -6,6 +6,7 @@ public enum TextFileError: Error, Equatable, LocalizedError {
     case notATranslationTable
     case noSuchText(String)
     case unsupported(String)
+    case badTags
 
     public var errorDescription: String? {
         switch self {
@@ -13,7 +14,8 @@ public enum TextFileError: Error, Equatable, LocalizedError {
         case .notText: String(localized: "The file isn’t UTF-8 text.")
         case .notATranslationTable: String(localized: "The file has no column for a language.")
         case .noSuchText(let key): String(localized: "“\(key)” is no longer in the file.")
-        case .unsupported(let key): String(localized: "“\(key)” has a form Verso can’t add yet. Add it in Xcode first.")
+        case .unsupported(let key): String(localized: "“\(key)” has a form Verso can’t add yet. Add it in the file first.")
+        case .badTags: String(localized: "A tag in this text isn’t closed, or isn’t one.")
         }
     }
 }
@@ -33,7 +35,7 @@ public struct TextEntry: Sendable, Equatable {
 
     /// "one", "other", "iphone.one".
     public var variationName: String {
-        variation.enumerated().filter { !["variations", "plural", "device", "substitutions"].contains($0.element) }
+        variation.enumerated().filter { !["variations", "plural", "device", "substitutions", "array"].contains($0.element) }
             .map(\.element).joined(separator: ".")
     }
 
@@ -80,9 +82,21 @@ public struct TextEdit: Sendable, Equatable {
     }
 }
 
-/// A file of texts: an Apple String Catalog or a Godot translation CSV. An edit changes the bytes of that text and no others.
+/// Finds the bytes to change for an edit, in one kind of file.
+protocol FileLayout: Sendable {
+    func splices(for edit: TextEdit, in bytes: [UInt8]) throws -> [Splice]
+}
+
+/// A file of texts: a String Catalog, a Godot CSV or .tres, C# tables, or Android's strings.xml with one file per language. An edit changes the bytes of that text and no others.
 public struct TextFile: Sendable {
-    public enum Format: Sendable { case stringCatalog, godotCSV }
+    public enum Format: Sendable { case stringCatalog, godotCSV, android, cSharp, godotResource }
+
+    /// One of the files that are read as one (Android): its language, its folder and how many of the bytes are its own.
+    public struct Part: Sendable, Equatable {
+        public let language: String
+        public let folder: String
+        public internal(set) var count: Int
+    }
 
     struct ID: Hashable, Sendable {
         let key: String
@@ -90,33 +104,35 @@ public struct TextFile: Sendable {
     }
 
     public let format: Format
+    /// The bytes of the file, or of its parts one after the other.
     public private(set) var bytes: [UInt8]
+    /// Empty when the texts are in one file.
+    public private(set) var parts: [Part]
     public private(set) var sourceLanguage: String
     /// Every language in the file, the source first.
     public private(set) var languages: [String]
     public private(set) var entries: [TextEntry]
     private var index: [ID: Int]
-    private var layout: Layout
-
-    enum Layout: Sendable {
-        case catalog(CatalogLayout)
-        case csv(CSVLayout)
-    }
+    private var layout: any FileLayout
 
     struct Parsed {
         var sourceLanguage: String
         var languages: [String]
         var entries: [TextEntry]
-        var layout: Layout
+        var layout: any FileLayout
     }
 
-    public init(format: Format, bytes: [UInt8]) throws {
+    public init(format: Format, bytes: [UInt8], parts: [Part] = []) throws {
         guard String(validating: bytes, as: UTF8.self) != nil else { throw TextFileError.notText }
         let parsed = switch format {
         case .stringCatalog: try CatalogLayout.parse(bytes)
         case .godotCSV: try CSVLayout.parse(bytes)
+        case .android: try AndroidLayout.parse(bytes, parts: parts)
+        case .cSharp: try CSharpLayout.parse(bytes)
+        case .godotResource: try GodotResourceLayout.parse(bytes)
         }
         self.format = format
+        self.parts = parts
         self.bytes = bytes
         sourceLanguage = parsed.sourceLanguage
         languages = parsed.languages
@@ -126,8 +142,58 @@ public struct TextFile: Sendable {
     }
 
     public init(contentsOf url: URL) throws {
-        let format: Format = url.pathExtension.lowercased() == "csv" ? .godotCSV : .stringCatalog
-        try self.init(format: format, bytes: [UInt8](Data(contentsOf: url)))
+        let format: Format = switch url.pathExtension.lowercased() {
+        case "csv": .godotCSV
+        case "xml": .android
+        case "cs": .cSharp
+        case "tres": .godotResource
+        default: .stringCatalog
+        }
+        guard format == .android else {
+            try self.init(format: format, bytes: [UInt8](Data(contentsOf: url)))
+            return
+        }
+        var bytes: [UInt8] = [], parts: [Part] = []
+        for file in AndroidLayout.files(for: url) {
+            let data = try Data(contentsOf: Self.url(url, folder: file.folder))
+            // Each on its own: two halves of a damaged pair could make a good whole.
+            guard String(validating: data, as: UTF8.self) != nil else { throw TextFileError.notText }
+            bytes += data
+            parts.append(Part(language: file.language, folder: file.folder, count: data.count))
+        }
+        try self.init(format: format, bytes: bytes, parts: parts)
+    }
+
+    private static func url(_ url: URL, folder: String) -> URL {
+        url.deletingLastPathComponent().deletingLastPathComponent().appending(path: folder).appending(path: url.lastPathComponent)
+    }
+
+    /// The files behind the texts, for a file read at url.
+    public func urls(at url: URL) -> [URL] { parts.isEmpty ? [url] : parts.map { Self.url(url, folder: $0.folder) } }
+
+    /// What the disk holds now, read as this file is.
+    public func bytesOnDisk(at url: URL) throws -> [UInt8] { try urls(at: url).flatMap { try [UInt8](Data(contentsOf: $0)) } }
+
+    /// The file that holds a language.
+    public func url(at url: URL, language: String) -> URL {
+        parts.first { $0.language == language }.map { Self.url(url, folder: $0.folder) } ?? url
+    }
+
+    /// Writes the file; of several, only those that differ from the disk. Through a link, the file it leads to is replaced, not the link.
+    public func write(to url: URL) throws {
+        var start = 0
+        for (index, target) in urls(at: url).enumerated() {
+            let end = parts.isEmpty ? bytes.count : start + parts[index].count
+            let data = Data(bytes[start..<end])
+            start = end
+            if !parts.isEmpty, (try? Data(contentsOf: target)) == data { continue }
+            try data.write(to: target.resolvingSymlinksInPath(), options: .atomic)
+        }
+    }
+
+    /// Whether a translation into this language can be saved here: some files need their column, table or folder first.
+    public func takes(_ language: String) -> Bool {
+        languages.contains(language) || format == .stringCatalog || (format == .godotResource && GodotResourceLayout.languages.values.contains(language))
     }
 
     public func entry(key: String, variation: [String] = []) -> TextEntry? {
@@ -137,6 +203,7 @@ public struct TextFile: Sendable {
     /// The English (source) text: its own value, the plain form for a plural, or the key itself.
     public func source(of entry: TextEntry) -> String {
         if let value = entry.values[sourceLanguage] { return value }
+        if format == .android, entry.isPlural { return self.entry(key: entry.key, variation: ["plural", "other"])?.values[sourceLanguage] ?? "" }
         guard format == .stringCatalog else { return "" }
         return self.entry(key: entry.key)?.values[sourceLanguage] ?? entry.key
     }
@@ -148,21 +215,23 @@ public struct TextFile: Sendable {
         var rounds: [[TextEdit]] = []
         var seen: [String: Int] = [:]
         for edit in edits {
-            let round = seen[edit.key, default: 0]
-            seen[edit.key] = round + 1
+            // Two new lines after the last one of a C# table would both add its missing comma: one at a time.
+            let isNewLine = format == .cSharp && entry(key: edit.key)?.values[edit.language] == nil
+            let group = isNewLine ? "" : edit.key
+            let round = seen[group, default: 0]
+            seen[group] = round + 1
             if round == rounds.count { rounds.append([]) }
             rounds[round].append(edit)
         }
         var copy = self
         var undo: [[Splice]] = []
         for round in rounds {
-            let splices = try round.flatMap { edit in
-                switch copy.layout {
-                case .catalog(let layout): try layout.splices(for: edit, in: copy.bytes)
-                case .csv(let layout): try layout.splices(for: edit, in: copy.bytes)
-                }
-            }
+            let splices = try round.flatMap { try copy.layout.splices(for: $0, in: copy.bytes) }
             undo.append(try copy.splice(splices))
+            // What is read back must be what was asked for.
+            for edit in round where (copy.entry(key: edit.key, variation: edit.variation)?.values[edit.language] ?? "") != edit.value {
+                throw TextFileError.unsupported(edit.key)
+            }
         }
         self = copy
         return undo.reversed()
@@ -183,6 +252,7 @@ public struct TextFile: Sendable {
         var out: [UInt8] = []
         out.reserveCapacity(bytes.count + splices.reduce(0) { $0 + $1.bytes.count })
         var inverse: [Splice] = []
+        var parts = parts
         var at = 0
         for splice in splices.sorted(by: { $0.range.lowerBound < $1.range.lowerBound }) {
             precondition(splice.range.lowerBound >= at, "overlapping edits")
@@ -190,10 +260,18 @@ public struct TextFile: Sendable {
             inverse.append(Splice(range: out.count..<(out.count + splice.bytes.count), bytes: Array(bytes[splice.range])))
             out += splice.bytes
             at = splice.range.upperBound
+            var end = 0
+            for index in parts.indices {
+                end += self.parts[index].count
+                if splice.range.lowerBound < end || index == parts.count - 1 {
+                    parts[index].count += splice.bytes.count - splice.range.count
+                    break
+                }
+            }
         }
         out += bytes[at...]
         // Read again before anything is kept: an edit that would damage the file never reaches it.
-        self = try TextFile(format: format, bytes: out)
+        self = try TextFile(format: format, bytes: out, parts: parts)
         return inverse
     }
 }

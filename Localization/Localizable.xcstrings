@@ -471,6 +471,16 @@
         }
       }
     },
+    "A tag in this text isn’t closed, or isn’t one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une balise de ce texte n’est pas fermée, ou n’en est pas une."
+          }
+        }
+      }
+    },
     "API key" : {
       "localizations" : {
         "fr" : {
@@ -881,12 +891,12 @@
         }
       }
     },
-    "Drop a project’s folder on the window, or a folder that holds several projects. Verso lists the texts of every String Catalog (.xcstrings) and Godot translation CSV it finds, and skips build folders." : {
+    "Drop a project’s folder on the window, or a folder that holds several projects. Verso lists the texts of every translation file it finds (Apple .xcstrings, Android strings.xml, C# Strings.cs, Godot .csv and .tres), and skips build folders." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déposez le dossier d’un projet sur la fenêtre, ou un dossier qui en contient plusieurs. Verso liste les textes de chaque catalogue Apple (.xcstrings) et de chaque CSV de traduction Godot qu’il trouve, sans regarder dans les dossiers de compilation."
+            "value" : "Déposez le dossier d’un projet sur la fenêtre, ou un dossier qui en contient plusieurs. Verso liste les textes de chaque fichier de traduction trouvé (.xcstrings d’Apple, strings.xml d’Android, Strings.cs en C#, .csv et .tres de Godot), sans regarder dans les dossiers de compilation."
           }
         }
       }
@@ -2648,12 +2658,12 @@
         }
       }
     },
-    "“%@” has a form Verso can’t add yet. Add it in Xcode first." : {
+    "“%@” has a form Verso can’t add yet. Add it in the file first." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« %@ » a une forme que Verso ne sait pas encore ajouter. Ajoutez-la d’abord dans Xcode."
+            "value" : "« %@ » a une forme que Verso ne sait pas encore ajouter. Ajoutez-la d’abord dans le fichier."
           }
         }
       }

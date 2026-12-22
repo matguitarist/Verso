@@ -107,15 +107,20 @@ nonisolated struct FileRecord: Sendable {
 
     var url: URL { URL(filePath: path) }
     /// "Localization/Localizable.xcstrings"
-    var shortPath: String { path.hasPrefix(project.path + "/") ? String(path.dropFirst(project.path.count + 1)) : path }
+    var shortPath: String { short(path) }
+    /// The same for the file that holds a language: "app/src/main/res/values-fr/strings.xml"
+    func shortPath(of language: String) -> String { short(file.url(at: url, language: language).path) }
 
-    static func modificationDate(_ url: URL) -> Date? {
-        (try? FileManager.default.attributesOfItem(atPath: url.resolvingSymlinksInPath().path))?[.modificationDate] as? Date
+    private func short(_ path: String) -> String { path.hasPrefix(project.path + "/") ? String(path.dropFirst(project.path.count + 1)) : path }
+
+    /// The latest date of its files.
+    var modifiedOnDisk: Date? {
+        file.urls(at: url).compactMap { (try? FileManager.default.attributesOfItem(atPath: $0.resolvingSymlinksInPath().path))?[.modificationDate] as? Date }.max()
     }
 
     func rows(_ language: String) -> [TextRow] {
         // Every file needs French; another language only counts where the file has begun it.
-        guard language != file.sourceLanguage, language == Library.mainLanguage || file.languages.contains(language) else { return [] }
+        guard language != file.sourceLanguage, file.languages.contains(language) || (language == Library.mainLanguage && file.takes(language)) else { return [] }
         return file.entries.compactMap { TextRow(entry: $0, in: self, language: language) }
     }
 }
@@ -173,8 +178,9 @@ nonisolated struct Library: Sendable {
         var records: [FileRecord] = [], failures: [Failure] = []
         for found in ProjectScanner.files(in: project.url) {
             do {
-                let modified = FileRecord.modificationDate(found.url)
-                records.append(FileRecord(path: found.url.path, project: project, generator: found.generator, file: try TextFile(contentsOf: found.url), modified: modified))
+                var record = FileRecord(path: found.url.path, project: project, generator: found.generator, file: try TextFile(contentsOf: found.url), modified: nil)
+                record.modified = record.modifiedOnDisk
+                records.append(record)
             } catch {
                 failures.append(Failure(path: found.url.path, reason: error.localizedDescription))
             }

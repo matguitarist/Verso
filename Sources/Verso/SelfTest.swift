@@ -93,6 +93,7 @@ extension SelfTest {
 
             await assist(model)
             await speed(model)
+            await formats(model)
         }
     }
 

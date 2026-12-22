@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where everything is in an .xcstrings file, and how the file is written (indent, colons, line ends).
-struct CatalogLayout: Sendable {
+struct CatalogLayout: FileLayout {
     private var root: JSONNode
     private var strings: [String: JSONNode]
     private var colon = " : "
@@ -50,7 +50,7 @@ struct CatalogLayout: Sendable {
         languages.remove(source)
         var layout = CatalogLayout(root: root, strings: last)
         layout.readStyle(bytes)
-        return .init(sourceLanguage: source, languages: [source] + languages.sorted(), entries: entries, layout: .catalog(layout))
+        return .init(sourceLanguage: source, languages: [source] + languages.sorted(), entries: entries, layout: layout)
     }
 
     private init(root: JSONNode, strings: [String: JSONNode]) {

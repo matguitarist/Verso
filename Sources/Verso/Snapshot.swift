@@ -55,7 +55,11 @@ enum Snapshot {
             let missing = model.library.rows.filter { $0.problems.contains(.missing) || $0.id.key == "Harbor master" }
             model.select(Set(missing.map(\.id)))
             await run.shoot("batch", window: { WindowShot.mainWindow()?.attachedSheet }, show: { model.prepareBatch() }, hide: { model.batch = nil })
-            model.assistant.send = { _ in (SeedData.claude(#"{"translations":[{"id":1,"text":"Ajouter un bateau"},{"id":2,"text":"Maître de port"}]}"#), 200) }
+            model.assistant.send = { request in
+                let isSecond = String(decoding: request.httpBody ?? Data(), as: UTF8.self).contains("Save the changes")
+                return (SeedData.claude(isSecond ? #"{"translations":[{"id":1,"text":"Enregistrer les modifications ?"}]}"#
+                    : #"{"translations":[{"id":1,"text":"Ajouter un bateau"},{"id":2,"text":"Maître de port"}]}"#), 200)
+            }
             await run.shoot("review", window: { WindowShot.mainWindow()?.attachedSheet }, show: {
                 model.prepareBatch()
                 if let batch = model.batch { model.start(batch) }
@@ -73,7 +77,7 @@ enum Snapshot {
         model.keep(Term(english: "Harbor", language: "fr", staysEnglish: true))
         _ = model.assistant.saveKey("sample")
         model.assistant.appleStatus = { _ in .installed }
-        model.assistant.appleTranslate = { text, _ in text == "Save the changes?" ? "Sauvegarder les modifications ?" : "Ajouter un bateau" }
+        model.assistant.appleTranslate = { text, _ in ["Save the changes?": "Sauvegarder les modifications ?", "Open the log": "Ouvrir le journal"][text] ?? "Ajouter un bateau" }
         model.assistant.send = { _ in (SeedData.claudeVersions, 200) }
     }
 

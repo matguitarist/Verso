@@ -10,3 +10,7 @@ Tadpole's catalog has "Browsing" twice; the first was edited, apps read the last
 ### Suggested words vanished as soon as they appeared (0.2.0, before release)
 AppKit moves the insertion point before it tells of the new text, so typing looked like moving away. The text and the insertion point after the last change are now compared.
 Rule: test typing through the real text view (`insertText`), not by setting the draft.
+
+### Verso would have quit when a file changed outside (0.3.0, before release)
+`records[path]?.modified = records[path]?.modifiedOnDisk` reads the library while changing it, which Swift stops at run time, not at build time.
+Rule: read into a constant first when both sides of an assignment go through the same observed property.

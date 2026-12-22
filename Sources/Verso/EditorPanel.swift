@@ -100,7 +100,7 @@ private struct EditorHeader: View {
                 .textSelection(.enabled)
             HStack(spacing: Space.sm) {
                 if !row.variationName.isEmpty { Tag(text: row.variationName, symbol: "number") }
-                Text(verbatim: row.project.name + " · " + (model.library.records[row.id.file]?.shortPath ?? ""))
+                Text(verbatim: row.project.name + " · " + (model.library.records[row.id.file]?.shortPath(of: model.language) ?? ""))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)

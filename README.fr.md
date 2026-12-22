@@ -5,7 +5,8 @@
 Tous les textes de vos apps et de vos jeux dans une seule fenêtre, l’anglais à côté de sa traduction, avec des
 suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 
-- Lit les catalogues de textes d’Apple (`.xcstrings`) et les CSV de traduction Godot, dans autant de projets que vous voulez.
+- Lit les catalogues de textes d’Apple (`.xcstrings`), les `strings.xml` d’Android, les tables C# (`Strings.cs`), les CSV de
+  Godot et ses ressources `.tres` avec `english` et `french`, dans autant de projets que vous voulez.
 - Ne change que le texte modifié : le reste du fichier reste identique, à l’octet près.
 - Propose vos propres traductions du même anglais, ou d’un anglais proche, de tous vos projets.
 - Trouve la ponctuation française à corriger, les variables perdues et l’anglais traduit de plusieurs façons.
