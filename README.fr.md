@@ -5,6 +5,11 @@
 Tous les textes de vos apps et de vos jeux dans une seule fenêtre, l’anglais à côté de sa traduction, avec des
 suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark-fr.png">
+  <img src="docs/screenshots/suggestions-fr.png" alt="Verso : les textes de deux projets d’exemple, et des suggestions pour un texte à traduire">
+</picture>
+
 - Lit les catalogues de textes d’Apple (`.xcstrings`), les `strings.xml` d’Android, les tables C# (`Strings.cs`), les CSV de
   Godot et ses ressources `.tres` avec `english` et `french`, dans autant de projets que vous voulez.
 - Ne change que le texte modifié : le reste du fichier reste identique, à l’octet près.
@@ -15,6 +20,11 @@ suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 - Montre les lignes de code qui utilisent un texte, et les ouvre.
 - Recherche et remplace dans tous les projets, avec un aperçu.
 - Une commande `verso` pour les scripts et les agents : `verso check` renvoie 1 quand un texte enfreint une règle ; `verso mcp` est un serveur MCP.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/punctuation-dark-fr.png">
+  <img src="docs/screenshots/punctuation-fr.png" alt="Verso : la ponctuation française à corriger, avec un bouton Corriger">
+</picture>
 
 [Télécharger la dernière version](https://github.com/matguitarist/Verso/releases/latest/download/Verso.dmg) (macOS 26.4 ou
 ultérieur, en français et en anglais). Verso se met ensuite à jour tout seul.
