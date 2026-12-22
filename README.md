@@ -6,8 +6,8 @@ Every text of your apps and games in one window, English beside its translation,
 already translated. A native Mac app.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark.png">
-  <img src="docs/screenshots/suggestions.png" alt="Verso: the texts of two sample projects, and suggestions for one that is not translated yet">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark.webp">
+  <img src="docs/screenshots/suggestions.webp" alt="Verso: the texts of two sample projects, and suggestions for one that is not translated yet">
 </picture>
 
 - Reads Apple String Catalogs (`.xcstrings`), Android's `strings.xml`, C# tables (`Strings.cs`), and Godot's CSV files and
@@ -22,8 +22,8 @@ already translated. A native Mac app.
 - A `verso` command for scripts and agents: `verso check` exits 1 when a text breaks a rule; `verso mcp` is an MCP server.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/punctuation-dark.png">
-  <img src="docs/screenshots/punctuation.png" alt="Verso: French punctuation to correct, with a Fix button">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/punctuation-dark.webp">
+  <img src="docs/screenshots/punctuation.webp" alt="Verso: French punctuation to correct, with a Fix button">
 </picture>
 
 [Download the latest version](https://github.com/matguitarist/Verso/releases/latest/download/Verso.dmg) (macOS 26.4 or later,

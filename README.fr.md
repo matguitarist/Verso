@@ -6,8 +6,8 @@ Tous les textes de vos apps et de vos jeux dans une seule fenêtre, l’anglais 
 suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark-fr.png">
-  <img src="docs/screenshots/suggestions-fr.png" alt="Verso : les textes de deux projets d’exemple, et des suggestions pour un texte à traduire">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/suggestions-dark.webp">
+  <img src="docs/screenshots/suggestions.webp" alt="Verso : les textes de deux projets d’exemple, et des suggestions pour un texte à traduire">
 </picture>
 
 - Lit les catalogues de textes d’Apple (`.xcstrings`), les `strings.xml` d’Android, les tables C# (`Strings.cs`), les CSV de
@@ -22,8 +22,8 @@ suggestions tirées de ce que vous avez déjà traduit. Une app Mac native.
 - Une commande `verso` pour les scripts et les agents : `verso check` renvoie 1 quand un texte enfreint une règle ; `verso mcp` est un serveur MCP.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/punctuation-dark-fr.png">
-  <img src="docs/screenshots/punctuation-fr.png" alt="Verso : la ponctuation française à corriger, avec un bouton Corriger">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/punctuation-dark.webp">
+  <img src="docs/screenshots/punctuation.webp" alt="Verso : la ponctuation française à corriger, avec un bouton Corriger">
 </picture>
 
 [Télécharger la dernière version](https://github.com/matguitarist/Verso/releases/latest/download/Verso.dmg) (macOS 26.4 ou
