@@ -9,6 +9,13 @@ import Testing
         #expect(completion.isComplete == (percent == 100))
     }
 
+    @Test func verifiedOnlyWhenEveryTextIs() {
+        #expect(!Completion(done: 3, verified: 2, total: 3).isVerified)
+        #expect(Completion(done: 3, verified: 3, total: 3).isVerified)
+        #expect(!Completion().isVerified)
+        #expect((Completion(done: 2, verified: 1, total: 2) + Completion(done: 2, verified: 2, total: 2)).verifiedFraction == 0.75)
+    }
+
     @Test func addsUp() {
         var one = Completion()
         #expect(one.isEmpty && one.fraction == 0)

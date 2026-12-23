@@ -162,6 +162,15 @@ Acceptance:
 - [snap] A ring per project in the sidebar, a bar under the list.
 Status: done
 
+### S-021 Verified
+As the user, I tick each translation I have read, or all those with nothing to correct, until the project is complete and verified.
+Screens: texts, project
+Acceptance:
+- [self] A tick stays after a restart, goes away when the text changes, and comes back with undo.
+- [self] Verify All leaves the texts that have something to correct or review; one undo takes it back.
+- [snap] The bar shows translated and verified; a finished project has a seal.
+Status: done
+
 ## Later
 - Other languages' own rules (LogKit already has German and Spanish: picked in the toolbar since M1).
 - Models running on this Mac through oMLX.

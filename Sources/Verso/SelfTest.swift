@@ -1,5 +1,6 @@
 import AppKit
 import AppTestKit
+import FileKit
 import TextCatalogKit
 
 /// The app's real functions on two sample projects in /tmp (tools/selftest.sh). Add a check for every story with logic.
@@ -31,6 +32,59 @@ extension SelfTest {
             model.sidebar = .all
             model.undo()
             check("undo takes it back", model.translated[harbor]?.percent == 90 && disk(SeedData.catalog) == SeedData.harbor)
+
+            // S-021
+            pick("Cancel")
+            model.toggleVerified()
+            check("a text is verified", row("Cancel")?.isVerified == true && model.translated[harbor]?.verified == 1 && disk(SeedData.catalog) == SeedData.harbor)
+            let kept = (try? JSONFile<SavedState>(Store.url).load(or: SavedState())) ?? SavedState()
+            let reread = await Library.load(model.projects, saved: kept)
+            check("the tick is still there after a restart", reread.rows.filter(\.isVerified).map(\.id.key) == ["Cancel"])
+            model.draft = "Abandonner"
+            model.saveDraft()
+            check("a changed text is no longer verified", row("Cancel")?.isVerified == false)
+            model.undo()
+            check("undo brings its tick back", row("Cancel")?.isVerified == true)
+            model.undo()
+            check("one more undo takes the tick away", row("Cancel")?.isVerified == false)
+            model.sidebar = .project(harbor)
+            model.verifyAll()
+            check("Verify All leaves what has something to correct or review", model.library.rows.allSatisfy { $0.isVerified == ($0.project.path == harbor && !$0.value.isEmpty && $0.problems.isEmpty) }
+                  && model.translated[harbor]?.verified ?? 0 > 0 && model.scopeVerifiable == 0, "\(model.translated)")
+            model.undo()
+            check("one undo takes Verify All back", model.completion.verified == 0)
+            pick("Harbor master")
+            model.toggleVerified()
+            check("verifying a text to review marks it translated in its catalog", row("Harbor master")?.isVerified == true && !disk(SeedData.catalog).contains("needs_review"))
+            model.undo()
+            check("one undo takes both back", row("Harbor master")?.isVerified == false && disk(SeedData.catalog) == SeedData.harbor)
+            pick("Add a boat")
+            model.draft = "Ajouter un bateau"
+            model.verifyAndNext()
+            check("Verify and Go to Next saves what was typed", row("Add a boat")?.isVerified == true && model.current?.id.key == "Cancel" && disk(SeedData.catalog).contains("Ajouter un bateau"))
+            model.setVerified(true, model.scopeRows.map(\.id))
+            check("a project ends complete and verified", model.scopeCompletion.isVerified && !model.completion.isVerified, "\(model.translated)")
+            while model.canUndo { model.undo() }
+            check("and undo goes back to the start", model.completion.verified == 0 && disk(SeedData.catalog) == SeedData.harbor)
+            model.sidebar = .all
+            @MainActor func boxes(_ view: NSView?) -> [NSButton] {
+                if let button = view as? NSButton { return [button] }
+                return view?.subviews.flatMap { boxes($0) } ?? []
+            }
+            @MainActor func table(_ view: NSView?) -> NSTableView? {
+                if let table = view as? NSTableView { return table }
+                for child in view?.subviews ?? [] { if let found = table(child) { return found } }
+                return nil
+            }
+            try? await Task.sleep(for: .milliseconds(300))
+            let list = table(WindowShot.mainWindow()?.contentView)
+            let line = model.visible.firstIndex { model.library.rows[$0].id.key == "Open the log" } ?? 0
+            boxes(list?.view(atColumn: 0, row: line, makeIfNecessary: true)).first?.performClick(nil)
+            check("clicking a line's box verifies that line only", model.library.rows.filter(\.isVerified).map(\.id.key) == ["Open the log"])
+            try? await Task.sleep(for: .milliseconds(300))
+            boxes(list?.view(atColumn: 0, row: line, makeIfNecessary: true)).first?.performClick(nil)
+            check("clicking it again takes the tick away", model.completion.verified == 0)
+            while model.canUndo { model.undo() }
 
             // S-019
             func link(_ folder: URL) -> URL {
@@ -149,10 +203,13 @@ extension SelfTest {
         let pick = clock.measure { model.select([model.library.rows[500].id]) }
         model.draft = "Autre"
         let save = clock.measure { model.saveDraft() }
+        let verify = clock.measure { model.verifyAll() }
+        check("Verify All takes 20,000 texts", model.completion.verified >= 19_000, "\(model.completion)")
+        let tick = clock.measure { model.toggleVerified() }
         let term = clock.measure { model.keep(Term(english: "harbor", translation: "havre", language: "fr")) }
         check("a new term is looked for in every text", model.counts[.terms] ?? 0 >= 19_999, "\(model.counts)")
-        let times = "read \(load), search \(search), clear \(clear), select \(pick), save \(save), term \(term)"
+        let times = "read \(load), search \(search), clear \(clear), select \(pick), save \(save), verify all \(verify), tick \(tick), term \(term)"
         print("TIME", times)
-        check("20,000 texts: a search, a selection and a save stay under a quarter of a second", [search, clear, pick, save].allSatisfy { $0 < .milliseconds(250) }, times)
+        check("20,000 texts: a search, a selection and a save stay under a quarter of a second", [search, clear, pick, save, tick].allSatisfy { $0 < .milliseconds(250) }, times)
     }
 }

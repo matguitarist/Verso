@@ -15,6 +15,7 @@ already translated. A native Mac app.
 - Changes only the text you edit: the rest of the file stays the same, byte for byte.
 - Suggests your own translations of the same or similar English, from every project.
 - Finds French punctuation to correct, placeholders that got lost, and one English text translated in several ways.
+- Shows how much of each project is translated, and how much you have verified, line by line.
 - Keeps your terms: words always translated the same way, suggested while you type.
 - Shows Apple's translation, made on your Mac, and three versions from Claude when you ask (with your own API key).
 - Shows the lines of code that use a text, and opens them.

@@ -164,6 +164,12 @@ private struct TextsPage: View {
             EditorPanel()
                 .inspectorColumnWidth(min: 300, ideal: 360, max: 560)
         }
+        .alert("Verify \(model.scopeVerifiable) texts?", isPresented: $model.asksToVerifyAll) {
+            Button("Verify All") { model.verifyAll() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Only translations with nothing to correct or review. The others keep their symbol, for you to verify one by one. Undo takes this back.")
+        }
         .searchable(text: $model.search, prompt: Text("Search Keys and Texts"))
         .navigationTitle(model.scopeName)
         .navigationSubtitle(Text("\(model.visible.count) texts"))

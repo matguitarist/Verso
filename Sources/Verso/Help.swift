@@ -19,6 +19,8 @@ enum Help {
                 HelpSectionContent(heading: String(localized: "Shortcuts"), shortcuts: [
                     HelpShortcut("Return", String(localized: "Edit the selected text")),
                     HelpShortcut("⌘Return", String(localized: "Save and go to the next text")),
+                    HelpShortcut("⇧⌘Return", String(localized: "Verify and go to the next text")),
+                    HelpShortcut("⌘K", String(localized: "Verify the selected texts")),
                     HelpShortcut("Esc", String(localized: "Go back to the saved text")),
                     HelpShortcut("⌘1, ⌘2, ⌘3", String(localized: "Use a suggestion")),
                     HelpShortcut("Tab", String(localized: "Finish the word being typed")),
@@ -45,6 +47,7 @@ enum Help {
                     String(localized: "**Punctuation**: no-break spaces before : ; ! ? and inside « », curly apostrophes and …. Select texts, then choose Fix Punctuation (⇧⌘P)."),
                     String(localized: "**Placeholders**: a part the app fills in, like %@ or {name}, that is missing, added or in another order."),
                     String(localized: "**Several Versions**: the same English translated in different ways. When each one is right, choose All Fine."),
+                    String(localized: "**Verified**: tick a translation once you have read it. The tick goes away when the text changes. A project with every text translated and verified shows a seal."),
                 ]),
             ]),
         ]

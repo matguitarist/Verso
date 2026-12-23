@@ -21,7 +21,8 @@ extension SelfTest {
         check("and the words of the translations", model.completions.first == "Enregistrer", "\(model.completions)")
         pick("Add a boat")
         model.focusEditor()
-        await wait { editor()?.window?.firstResponder === editor() }
+        // The box may already have the focus, still showing the text before.
+        await wait { editor()?.window?.firstResponder === editor() && editor()?.string == model.draft }
         if let box = editor() {
             box.insertText("Ouvrir le reg", replacementRange: NSRange(location: 0, length: 0))
             await wait { !model.completions.isEmpty && box.completion != nil }

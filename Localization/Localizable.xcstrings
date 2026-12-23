@@ -181,6 +181,16 @@
         }
       }
     },
+    "%lld of %lld verified" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiés : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "%lld terms" : {
       "localizations" : {
         "en" : {
@@ -447,6 +457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**Ton** : cliquez sur un projet en maintenant Contrôle pour dire comment il s’exprime. Claude lit cette note."
+          }
+        }
+      }
+    },
+    "**Verified**: tick a translation once you have read it. The tick goes away when the text changes. A project with every text translated and verified shows a seal." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Vérifié** : cochez une traduction une fois que vous l’avez lue. La coche disparaît quand le texte change. Un projet dont tous les textes sont traduits et vérifiés porte un sceau."
           }
         }
       }
@@ -1191,6 +1211,16 @@
         }
       }
     },
+    "Light: translated. Full color: verified. Whatever the filter or the search." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En clair : traduit. En couleur pleine : vérifié. Quels que soient le filtre et la recherche."
+          }
+        }
+      }
+    },
     "Log" : {
       "localizations" : {
         "fr" : {
@@ -1207,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Faite sur ce Mac, sans internet."
+          }
+        }
+      }
+    },
+    "Mark as Not Verified" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer comme non vérifié"
           }
         }
       }
@@ -1371,6 +1411,16 @@
         }
       }
     },
+    "Not Verified" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non vérifiés"
+          }
+        }
+      }
+    },
     "Note" : {
       "localizations" : {
         "fr" : {
@@ -1437,6 +1487,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "Only translations with nothing to correct or review. The others keep their symbol, for you to verify one by one. Undo takes this back." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les traductions qui n’ont rien à corriger ni à revoir. Les autres gardent leur symbole, et vous les vérifiez une par une. Annuler revient en arrière."
           }
         }
       }
@@ -2051,16 +2111,6 @@
         }
       }
     },
-    "Texts that have a translation, whatever the filter or the search" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Textes qui ont une traduction, quels que soient le filtre et la recherche"
-          }
-        }
-      }
-    },
     "Texts with no translation yet" : {
       "localizations" : {
         "fr" : {
@@ -2281,6 +2331,26 @@
         }
       }
     },
+    "Tick every translation that has nothing to correct or review" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocher toutes les traductions qui n’ont rien à corriger ni à revoir"
+          }
+        }
+      }
+    },
+    "Tick the selected translations, or take their tick away (⌘K)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocher les traductions sélectionnées, ou enlever leur coche (⌘K)"
+          }
+        }
+      }
+    },
     "To Review" : {
       "localizations" : {
         "fr" : {
@@ -2381,6 +2451,16 @@
         }
       }
     },
+    "Translated and verified" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduit et vérifié"
+          }
+        }
+      }
+    },
     "Translated in other ways elsewhere: see below." : {
       "localizations" : {
         "fr" : {
@@ -2417,6 +2497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Traductions où une partie comme %@ ou {name} manque, est en trop ou déplacée"
+          }
+        }
+      }
+    },
+    "Translations you haven’t verified yet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traductions que vous n’avez pas encore vérifiées"
           }
         }
       }
@@ -2551,6 +2641,116 @@
         }
       }
     },
+    "Verified" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifié"
+          }
+        }
+      }
+    },
+    "Verify" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier"
+          }
+        }
+      }
+    },
+    "Verify %lld texts?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verify %lld text?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verify %lld texts?"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vérifier %lld texte ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vérifier %lld textes ?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Verify All" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout vérifier"
+          }
+        }
+      }
+    },
+    "Verify All…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout vérifier…"
+          }
+        }
+      }
+    },
+    "Verify and Go to Next" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier et passer au suivant"
+          }
+        }
+      }
+    },
+    "Verify and go to the next text" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier et passer au texte suivant"
+          }
+        }
+      }
+    },
+    "Verify the selected texts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier les textes sélectionnés"
+          }
+        }
+      }
+    },
     "Verso" : {
       "localizations" : {
         "fr" : {
@@ -2637,6 +2837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un ou plusieurs mots"
+          }
+        }
+      }
+    },
+    "You read this translation and it is right (⌘K). Changing the text takes the tick away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez lu cette traduction et elle est juste (⌘K). Modifier le texte enlève la coche."
           }
         }
       }

@@ -14,6 +14,7 @@ files itself and needs no app.
 - Exit 5: the user hasn't allowed commands. Ask them to turn it on in Verso, Settings, General. Don't work around it.
 - Before translating, run `verso suggest "<English>" --json` and use the translations and terms it gives.
 - `text set` corrects French spacing and marks the text to review. Add `--reviewed` only when the user chose the words.
+- `"verified": true` means the user read that translation and ticked it. Changing it takes the tick away, so ask first. No command ticks a text.
 - `text fix` only reports without `--yes`. Show the user the count first.
 - After adding a text to the code, build first (Xcode fills the catalog), then `verso check`.
 
@@ -22,7 +23,7 @@ files itself and needs no app.
 | Command | Does |
 | --- | --- |
 | `verso check [folder] [--only missing,placeholders,punctuation,review]` | Exits 1 when a text breaks a rule |
-| `verso project list --json` | Projects, how many texts are translated and how many to fix |
+| `verso project list --json` | Projects, how many texts are translated, verified and to fix |
 | `verso text list --project P --problem missing --json` | Find texts (also `--search`, `--limit`, `--offset`) |
 | `verso text show "<key>" --project P --json` | One text, similar ones, terms, lines of code that use it |
 | `verso text set "<key>" "<French>" --project P --json` | Save a translation (`--form one` for a plural) |

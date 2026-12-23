@@ -29,6 +29,10 @@ struct EditorPanel: View {
             } description: {
                 if model.fixable.isEmpty { Text("Select one text to edit it.") } else { Text("\(model.fixable.count) have punctuation to correct.") }
             } actions: {
+                if !model.tickable.isEmpty {
+                    Button(model.isSelectionVerified ? "Mark as Not Verified" : "Verify") { model.toggleVerified() }
+                        .help("Tick the selected translations, or take their tick away (⌘K)")
+                }
                 if !model.fixable.isEmpty { Button("Fix Punctuation") { model.fixPunctuation() } }
                 Button("Translate with Claude…") { model.prepareBatch() }
                     .disabled(model.askable.isEmpty)
@@ -83,6 +87,12 @@ struct EditorPanel: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.xs)
+            }
+            if !model.draft.isEmpty {
+                Toggle("Verified", isOn: Binding(get: { row.isVerified && !model.isDraftChanged }, set: { model.setVerified($0, [row.id]) }))
+                    .toggleStyle(.checkbox)
+                    .padding(.top, Space.xs)
+                    .help("You read this translation and it is right (⌘K). Changing the text takes the tick away.")
             }
         }
     }

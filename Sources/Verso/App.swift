@@ -97,6 +97,9 @@ private struct TextCommands: View {
         Button("Save and Go to Next") { model.saveAndNext() }
             .keyboardShortcut(.return)
             .disabled(model.current == nil)
+        Button("Verify and Go to Next") { model.verifyAndNext() }
+            .keyboardShortcut(.return, modifiers: [.command, .shift])
+            .disabled(model.current == nil || model.draft.isEmpty)
         Divider()
         Button("Next Text") { model.move(by: 1) }
             .keyboardShortcut(.downArrow, modifiers: [.command, .option])
@@ -128,6 +131,11 @@ private struct TextCommands: View {
         Button("Add Term…") { model.newTerm() }
             .keyboardShortcut("t")
         Divider()
+        Button(model.isSelectionVerified ? "Mark as Not Verified" : "Verify") { model.toggleVerified() }
+            .keyboardShortcut("k")
+            .disabled(model.tickable.isEmpty)
+        Button("Verify All…") { model.asksToVerifyAll = true }
+            .disabled(model.scopeVerifiable == 0 || model.sidebar == .terms || model.sidebar == .log)
         Button("Fix Punctuation") { model.fixPunctuation() }
             .keyboardShortcut("p", modifiers: [.command, .shift])
             .disabled(model.fixable.isEmpty)

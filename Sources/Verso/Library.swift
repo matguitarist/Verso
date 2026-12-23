@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import TextCatalogKit
 
@@ -44,9 +45,13 @@ nonisolated struct TextRow: Identifiable, Sendable {
     var lost: [String] = []
     var extra: [String] = []
     var missedTerms: [Term] = []
+    /// A person read this translation and ticked it.
+    var isVerified = false
     private var searched: [UInt8] = []
 
     var isReadOnly: Bool { generator != nil }
+    /// "%@" with no translation: there is nothing to translate, nor to verify.
+    var needsNothing: Bool { value.isEmpty && !problems.contains(.missing) }
 
     init?(entry: TextEntry, in record: FileRecord, language: String) {
         // This language has the text in another form (a plural): that form has its own line.
@@ -144,6 +149,8 @@ nonisolated struct Library: Sendable {
     var accepted: Set<String> = []
     private(set) var terms: [Term] = []
     var acceptedTerms: Set<String> = []
+    /// The fingerprints of the lines a person verified.
+    private(set) var verified: Set<String> = []
     /// The terms of the language shown.
     private(set) var book = TermBook([], language: mainLanguage)
     private(set) var words = WordList()
@@ -161,6 +168,7 @@ nonisolated struct Library: Sendable {
         library.accepted = saved.accepted
         library.terms = saved.terms ?? []
         library.acceptedTerms = saved.acceptedTerms ?? []
+        library.verified = saved.verified ?? []
         await withTaskGroup(of: ([FileRecord], [Failure]).self) { group in
             for project in projects { group.addTask { read(project) } }
             var read = 0
@@ -205,6 +213,26 @@ nonisolated struct Library: Sendable {
         words = WordList(rows.lazy.map(\.value))
         book = TermBook(terms, language: self.language)
         markTerms()
+        for at in rows.indices { markVerified(at) }
+    }
+
+    /// Says which line, with which English and translation: when one of them changes, the line is no longer verified.
+    /// It holds the project's name, not its folder, so a project can move.
+    func fingerprint(_ row: TextRow) -> String {
+        let file = records[row.id.file]?.shortPath ?? row.id.file
+        let parts = [row.project.name, file, row.id.key] + row.id.variation + [language, row.english, row.value]
+        return Data(SHA256.hash(data: Data(parts.joined(separator: "\u{0}").utf8)).prefix(12)).base64EncodedString()
+    }
+
+    mutating func setVerified(_ prints: Set<String>, _ isOn: Bool, of ids: [TextID]) {
+        if isOn { verified.formUnion(prints) } else { verified.subtract(prints) }
+        for id in ids { if let at = index[id] { markVerified(at) } }
+    }
+
+    /// A text its catalog marks to review waits for that first.
+    private mutating func markVerified(_ at: Int) {
+        let row = rows[at]
+        rows[at].isVerified = !verified.isEmpty && !row.value.isEmpty && !row.problems.contains(.review) && verified.contains(fingerprint(row))
     }
 
     mutating func setTerms(_ terms: [Term]) {
@@ -232,6 +260,7 @@ nonisolated struct Library: Sendable {
                   let row = TextRow(entry: entry, in: record, language: language) else { continue }
             rows[at] = row
             markTerms(at)
+            markVerified(at)
             words.learn(row.value)
             remember(row)
             markVersions(of: row.english)

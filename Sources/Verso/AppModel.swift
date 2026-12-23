@@ -14,7 +14,7 @@ enum SidebarItem: Hashable {
 
 /// Which texts the list shows.
 enum TextFilter: String, CaseIterable, Identifiable {
-    case all, missing, review, punctuation, placeholders, versions, terms
+    case all, missing, review, punctuation, placeholders, versions, terms, unverified
 
     var id: String { rawValue }
 
@@ -27,6 +27,7 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .placeholders: String(localized: "Placeholders")
         case .versions: String(localized: "Several Versions")
         case .terms: String(localized: "Terms")
+        case .unverified: String(localized: "Not Verified")
         }
     }
 
@@ -39,12 +40,13 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .placeholders: String(localized: "Translations that lost, added or swapped a part like %@ or {name}")
         case .versions: String(localized: "The same English translated in different ways")
         case .terms: String(localized: "Translations that don’t use the word chosen in Terms")
+        case .unverified: String(localized: "Translations you haven’t verified yet")
         }
     }
 
     var problem: Problems? {
         switch self {
-        case .all: nil
+        case .all, .unverified: nil
         case .missing: .missing
         case .review: .review
         case .punctuation: .punctuation
@@ -52,6 +54,13 @@ enum TextFilter: String, CaseIterable, Identifiable {
         case .versions: .versions
         case .terms: .terms
         }
+    }
+
+    static var verifiedTitle: String { String(localized: "Verified") }
+
+    func shows(_ row: TextRow) -> Bool {
+        if self == .unverified { return !row.value.isEmpty && !row.isVerified }
+        return problem.map(row.problems.contains) ?? true
     }
 }
 
@@ -66,6 +75,8 @@ nonisolated struct SavedState: Codable, Sendable {
     var acceptedTerms: Set<String>?
     /// How each project speaks, for Claude, by its folder.
     var tones: [String: String]?
+    // Added in 0.6: the lines a person verified, as Library.fingerprint gives them.
+    var verified: Set<String>?
 }
 
 /// A text to save, with the translation it had when the person began: a file changed meanwhile is noticed.
@@ -101,6 +112,8 @@ final class AppModel {
     private(set) var toFix: [String: Int] = [:]
     /// How much of each project is translated, per project path.
     private(set) var translated: [String: Completion] = [:]
+    /// How many texts Verify All would tick, per project path.
+    private(set) var verifiable: [String: Int] = [:]
     /// How many projects the load under way has read.
     private(set) var projectsRead = 0
     /// Goes up when the list must draw again.
@@ -117,6 +130,7 @@ final class AppModel {
     var notice: String?
     var conflict: Conflict?
     var showReplace = false
+    var asksToVerifyAll = false
     var projectToRemove: Project?
     var projectForTone: Project?
     /// A folder a link named, to add to the list if the person agrees.
@@ -135,7 +149,14 @@ final class AppModel {
             let splices: [[Splice]]
             let ids: [TextID]
         }
+        /// Lines verified, or no longer.
+        struct Marks {
+            let prints: Set<String>
+            let ids: [TextID]
+            let isOn: Bool
+        }
         let parts: [Part]
+        var marks: Marks?
     }
     /// A file was read again: positions in the list may have moved.
     private var readAgain = false
@@ -168,6 +189,7 @@ final class AppModel {
         saved.accepted = library.accepted
         saved.terms = library.terms
         saved.acceptedTerms = library.acceptedTerms
+        saved.verified = library.verified
         saved.language = library.language
         do { try store.save(saved) } catch {
             log.post(.error, "Could not save the list of projects: \(error.localizedDescription)", source: "Projects")
@@ -277,9 +299,8 @@ final class AppModel {
             let row = library.rows[at]
             guard scopePath == nil || row.project.path == scopePath, query.isEmpty || row.matches(query) else { continue }
             counts[.all, default: 0] += 1
-            for filter in TextFilter.allCases { if let problem = filter.problem, row.problems.contains(problem) { counts[filter, default: 0] += 1 } }
-            if let problem = filter.problem, !row.problems.contains(problem) { continue }
-            shown.append(at)
+            for filter in TextFilter.allCases where filter != .all && filter.shows(row) { counts[filter, default: 0] += 1 }
+            if filter.shows(row) { shown.append(at) }
         }
         // The same English side by side, whatever the project.
         if filter == .versions { shown.sort { (library.rows[$0].english, $0) < (library.rows[$1].english, $1) } }
@@ -295,18 +316,24 @@ final class AppModel {
     private func countProblems() {
         var toFix: [String: Int] = [:]
         var translated: [String: Completion] = [:]
+        var verifiable: [String: Int] = [:]
         for row in library.rows {
-            translated[row.project.path, default: Completion()].add(isDone: !row.problems.contains(.missing))
+            translated[row.project.path, default: Completion()].add(isDone: !row.problems.contains(.missing), isVerified: row.isVerified || row.needsNothing)
+            if row.isReadyToVerify { verifiable[row.project.path, default: 0] += 1 }
             if !row.problems.isDisjoint(with: [.missing, .punctuation, .placeholders]) { toFix[row.project.path, default: 0] += 1 }
         }
         self.toFix = toFix
         self.translated = translated
+        self.verifiable = verifiable
     }
 
     /// Every project together.
     var completion: Completion { translated.values.reduce(Completion(), +) }
     /// The project shown, or all of them.
     var scopeCompletion: Completion { scopePath.map { translated[$0] ?? Completion() } ?? completion }
+    var scopeVerifiable: Int { scopePath.map { verifiable[$0] ?? 0 } ?? verifiable.values.reduce(0, +) }
+    /// Every text of the project shown, or of all of them, whatever the filter and the search.
+    var scopeRows: [TextRow] { library.rows.filter { scopePath == nil || $0.project.path == scopePath } }
 
     /// The one text being edited, or nil with none or several selected.
     var current: TextRow? { selection.count == 1 ? selection.first.flatMap(library.row) : nil }
@@ -486,7 +513,7 @@ final class AppModel {
     private func didEdit(_ ids: [TextID]) {
         library.refresh(ids)
         var counts = self.counts
-        for filter in TextFilter.allCases { if let problem = filter.problem { counts[filter] = 0; for row in library.rows where row.problems.contains(problem) && isInScope(row) { counts[filter, default: 0] += 1 } } }
+        for filter in TextFilter.allCases where filter != .all { counts[filter] = library.rows.count { filter.shows($0) && isInScope($0) } }
         self.counts = counts
         countProblems()
         revision += 1
@@ -514,6 +541,26 @@ final class AppModel {
     func setTone(_ tone: String, of project: Project) {
         let tone = tone.trimmingCharacters(in: .whitespacesAndNewlines)
         saved.tones = (saved.tones ?? [:]).merging([project.path: tone]) { $1 }.filter { !$0.value.isEmpty }
+        saveState()
+    }
+
+    /// Ticks lines, or takes their tick away. joinsLast: undone together with the save just made.
+    func changeVerified(_ rows: [TextRow], to isOn: Bool, joinsLast: Bool) {
+        guard !rows.isEmpty else { return }
+        let marks = Step.Marks(prints: Set(rows.map(library.fingerprint)), ids: rows.map(\.id), isOn: isOn)
+        apply(marks)
+        if joinsLast, !undoSteps.isEmpty {
+            undoSteps[undoSteps.count - 1].marks = marks
+        } else {
+            undoSteps.append(Step(parts: [], marks: marks))
+            if undoSteps.count > 200 { undoSteps.removeFirst() }
+            redoSteps = []
+        }
+        didEdit([])
+    }
+
+    private func apply(_ marks: Step.Marks) {
+        library.setVerified(marks.prints, marks.isOn, of: marks.ids)
         saveState()
     }
 
@@ -592,6 +639,12 @@ final class AppModel {
                 log.post(.error, "Not undone: \(error.localizedDescription)", source: "Files", date: .now, detail: part.file)
             }
         }
+        var back = Step(parts: parts)
+        if let marks = step.marks {
+            let reverse = Step.Marks(prints: marks.prints, ids: marks.ids, isOn: !marks.isOn)
+            apply(reverse)
+            back.marks = reverse
+        }
         let ids = parts.flatMap(\.ids)
         didEdit(ids)
         if ids.count == 1, visible.contains(where: { library.rows[$0].id == ids[0] }) {
@@ -599,7 +652,7 @@ final class AppModel {
             readDraft()
             revision += 1
         }
-        return parts.isEmpty ? nil : Step(parts: parts)
+        return parts.isEmpty && back.marks == nil ? nil : back
     }
 
     // MARK: Replace

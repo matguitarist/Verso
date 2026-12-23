@@ -109,6 +109,7 @@ enum TextJSON {
         if !row.variationName.isEmpty { object["form"] = row.variationName }
         if let comment = row.comment { object["comment"] = comment }
         if let generator = row.generator { object["lockedBy"] = generator }
+        if row.isVerified { object["verified"] = true }
         let problems = explain(row, only: only)
         if !problems.isEmpty { object["problems"] = problems }
         return object

@@ -15,13 +15,14 @@ struct TextTable: NSViewRepresentable {
         table.allowsMultipleSelection = true
         table.allowsColumnReordering = false
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
-        table.autosaveName = "texts"
+        table.autosaveName = "texts-2"  // a new name when the columns change: the saved order has no place for a new one
         for column in Coordinator.Column.allCases {
             let item = NSTableColumn(identifier: .init(column.rawValue))
             item.title = column.title(language: model.language)
             item.width = column.width
-            item.minWidth = column == .problem ? 24 : 80
-            if column == .problem { item.maxWidth = 24; item.resizingMask = [] }
+            item.minWidth = column.isNarrow ? 24 : 80
+            if column.isNarrow { item.maxWidth = 24; item.resizingMask = [] }
+            if column == .verified { item.headerToolTip = TextFilter.verifiedTitle }
             table.addTableColumn(item)
         }
         table.autosaveTableColumns = true
@@ -58,11 +59,13 @@ struct TextTable: NSViewRepresentable {
 
     final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
         enum Column: String, CaseIterable {
-            case problem, key, english, translation, project
+            case verified, problem, key, english, translation, project
+
+            var isNarrow: Bool { self == .verified || self == .problem }
 
             func title(language: String) -> String {
                 switch self {
-                case .problem: ""
+                case .verified, .problem: ""
                 case .key: String(localized: "Key")
                 case .english: String(localized: "English")
                 case .translation: AppModel.name(of: language)
@@ -72,7 +75,7 @@ struct TextTable: NSViewRepresentable {
 
             var width: CGFloat {
                 switch self {
-                case .problem: 24
+                case .verified, .problem: 24
                 case .key: 140
                 case .english, .translation: 260
                 case .project: 110
@@ -140,6 +143,11 @@ struct TextTable: NSViewRepresentable {
                 cell.show(row.problems)
                 return cell
             }
+            if column == .verified {
+                let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: nil) as? CheckCell ?? CheckCell(tableColumn.identifier, target: self, action: #selector(tick))
+                cell.show(row)
+                return cell
+            }
             let cell = tableView.makeView(withIdentifier: tableColumn.identifier, owner: nil) as? LabelCell ?? LabelCell(tableColumn.identifier)
             switch column {
             case .key: cell.show(row.variationName.isEmpty ? row.id.key : row.id.key + " · " + row.variationName, color: .secondaryLabelColor)
@@ -148,6 +156,13 @@ struct TextTable: NSViewRepresentable {
             default: cell.show(row.project.name, color: .secondaryLabelColor)
             }
             return cell
+        }
+
+        @objc private func tick(_ box: NSButton) {
+            guard let line = table?.row(for: box), let id = id(line) else { return }
+            model.setVerified(box.state == .on, [id])
+            // A text that couldn't be saved keeps the tick it had.
+            box.state = model.library.row(id)?.isVerified == true ? .on : .off
         }
 
         // MARK: Context menu
@@ -195,6 +210,31 @@ private final class LabelCell: NSTableCellView {
     func show(_ text: String, color: NSColor = .labelColor) {
         label.stringValue = text.count > 300 || text.contains(where: \.isNewline) ? String(text.prefix(300)).split(whereSeparator: \.isNewline).joined(separator: " ") : text
         label.textColor = color
+    }
+}
+
+/// The box that says a person verified the line. A text with no translation has none.
+private final class CheckCell: NSTableCellView {
+    private let box: NSButton
+
+    init(_ identifier: NSUserInterfaceItemIdentifier, target: AnyObject, action: Selector) {
+        box = NSButton(checkboxWithTitle: "", target: target, action: action)
+        super.init(frame: .zero)
+        self.identifier = identifier
+        box.controlSize = .small
+        box.refusesFirstResponder = true
+        box.translatesAutoresizingMaskIntoConstraints = false
+        box.setAccessibilityLabel(TextFilter.verifiedTitle)
+        box.toolTip = TextFilter.verifiedTitle
+        addSubview(box)
+        NSLayoutConstraint.activate([box.centerXAnchor.constraint(equalTo: centerXAnchor), box.centerYAnchor.constraint(equalTo: centerYAnchor)])
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func show(_ row: TextRow) {
+        box.isHidden = row.value.isEmpty
+        box.state = row.isVerified ? .on : .off
     }
 }
 
