@@ -22,7 +22,7 @@ files itself and needs no app.
 | Command | Does |
 | --- | --- |
 | `verso check [folder] [--only missing,placeholders,punctuation,review]` | Exits 1 when a text breaks a rule |
-| `verso project list --json` | Projects and how many texts to fix |
+| `verso project list --json` | Projects, how many texts are translated and how many to fix |
 | `verso text list --project P --problem missing --json` | Find texts (also `--search`, `--limit`, `--offset`) |
 | `verso text show "<key>" --project P --json` | One text, similar ones, terms, lines of code that use it |
 | `verso text set "<key>" "<French>" --project P --json` | Save a translation (`--form one` for a plural) |

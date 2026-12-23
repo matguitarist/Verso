@@ -9,14 +9,15 @@ enum SnapshotSamples {
 }
 
 /// Screenshot mode (tools/snap.sh): every page, state and Settings tab in light and dark.
-/// APP_SNAPSHOT_PAGES=texts,suggestions,claude,words,terms,punctuation,several,project,log,empty,replace,term,batch,review,settings limits them.
+/// APP_SNAPSHOT_PAGES=texts,suggestions,claude,words,terms,punctuation,several,project,translated,log,empty,replace,term,batch,review,settings limits them.
 enum Snapshot {
     static func runIfRequested(model: AppModel, openSettings: OpenSettingsAction) {
         guard let run = SnapshotRun.requested(layoutData: { GridProbes.shared.layoutData(window: $0) }) else { return }
         Task {
             await run.start()
             prepare(model)
-            await run.shootPages(["texts", "suggestions", "claude", "words", "terms", "punctuation", "several", "project", "log", "empty"]) { name in
+            await run.shootPages(["texts", "suggestions", "claude", "words", "terms", "punctuation", "several", "project", "translated", "log", "empty"]) { name in
+                while model.canUndo { model.undo() }
                 model.sidebar = .all
                 model.filter = .all
                 model.select([])
@@ -40,11 +41,17 @@ enum Snapshot {
                 case "project":
                     model.sidebar = model.projects.first.map { .project($0.path) }
                     select("Choose a berth for %@", model)
+                case "translated":
+                    select("Add a boat", model)
+                    model.draft = "Ajouter un bateau"
+                    model.saveDraft()
+                    model.sidebar = model.projects.first.map { .project($0.path) }
                 case "log": model.sidebar = .log
                 case "empty": model.search = "zzz"
                 default: break
                 }
             }
+            while model.canUndo { model.undo() }
             model.search = ""
             model.sidebar = .all
             await run.shoot("replace", window: { WindowShot.mainWindow()?.attachedSheet }, show: {

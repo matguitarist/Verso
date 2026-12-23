@@ -9,11 +9,11 @@ enum AgentCommands {
     private static let form = AgentCommand.Param(name: "form", help: "the plural or other form, when the text has several: one, other")
 
     static let all: [AgentCommand] = [
-        AgentCommand(name: "project list", summary: "List the projects, with how many texts each has and how many to fix.",
+        AgentCommand(name: "project list", summary: "List the projects, with how many texts each has, how many are translated and how many to fix.",
                      example: "verso project list --json", readOnly: true) { _, model in
-            let counts = Dictionary(grouping: model.library.rows, by: \.project.path).mapValues(\.count)
             return ["language": model.language, "items": model.projects.map { project -> JSONObject in
-                ["name": project.name, "path": project.path, "texts": counts[project.path] ?? 0, "toFix": model.toFix[project.path] ?? 0]
+                let completion = model.translated[project.path] ?? Completion()
+                return ["name": project.name, "path": project.path, "texts": completion.total, "translated": completion.done, "toFix": model.toFix[project.path] ?? 0]
             }]
         },
         AgentCommand(name: "text list", summary: "List texts with their translation and what is wrong with them.",

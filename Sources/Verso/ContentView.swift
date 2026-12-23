@@ -104,12 +104,19 @@ private struct ProjectSidebar: View {
         List(selection: $model.sidebar) {
             Label("All Projects", systemImage: "square.stack")
                 .tag(SidebarItem.all)
+                .help(model.completion.isEmpty ? "" : model.completion.summary)
             Section("Projects") {
                 ForEach(model.projects) { project in
-                    Label(project.name, systemImage: "folder")
+                    let completion = model.translated[project.path] ?? Completion()
+                    Label {
+                        Text(verbatim: project.name)
+                    } icon: {
+                        if completion.isEmpty { Image(systemName: "folder") } else { CompletionRing(completion: completion) }
+                    }
                         .badge(model.toFix[project.path] ?? 0)
                         .tag(SidebarItem.project(project.path))
-                        .help(project.path)
+                        .help(completion.isEmpty ? project.path : completion.summary + "\n" + project.path)
+                        .accessibilityValue(completion.isEmpty ? "" : completion.summary)
                         .contextMenu {
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([project.url]) }
                             Button("Tone…") { model.projectForTone = project }
@@ -148,6 +155,10 @@ private struct TextsPage: View {
                 TextTable(model: model)
                 if model.visible.isEmpty { empty }
             }
+            if !model.scopeCompletion.isEmpty {
+                Divider()
+                CompletionBar(completion: model.scopeCompletion)
+            }
         }
         .inspector(isPresented: .constant(true)) {
             EditorPanel()
@@ -175,7 +186,12 @@ private struct TextsPage: View {
     @ViewBuilder
     private var empty: some View {
         if model.isLoading || !model.hasLoaded {
-            ProgressView("Reading texts…")
+            if model.projects.count > 1 {
+                ProgressView("Reading texts…", value: Double(min(model.projectsRead, model.projects.count)), total: Double(model.projects.count))
+                    .frame(width: 240)
+            } else {
+                ProgressView("Reading texts…")
+            }
         } else if !model.search.isEmpty {
             ContentUnavailableView.search(text: model.search)
         } else if model.filter == .all {

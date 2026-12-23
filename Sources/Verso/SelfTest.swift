@@ -17,6 +17,21 @@ extension SelfTest {
             let again = AppModel(store: Store.url, log: model.log)
             check("the projects are still there after a restart", again.projects == model.projects)
 
+            // S-020
+            let harbor = model.projects[0].path
+            check("each project says how much is translated", model.translated[harbor] == Completion(done: 9, total: 10) && model.completion == Completion(done: 14, total: 16), "\(model.translated)")
+            check("every project was counted while reading", model.projectsRead == 2, "\(model.projectsRead)")
+            pick("Add a boat")
+            model.draft = "Ajouter un bateau"
+            model.saveDraft()
+            model.sidebar = .project(harbor)
+            model.search = "zzz"
+            check("a saved translation completes its project, whatever the search", model.scopeCompletion.isComplete && model.visible.isEmpty, "\(model.scopeCompletion)")
+            model.search = ""
+            model.sidebar = .all
+            model.undo()
+            check("undo takes it back", model.translated[harbor]?.percent == 90 && disk(SeedData.catalog) == SeedData.harbor)
+
             // S-019
             func link(_ folder: URL) -> URL {
                 var link = URLComponents(string: "verso://project")!

@@ -171,6 +171,16 @@
         }
       }
     },
+    "%lld of %lld translated" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traduits : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "%lld terms" : {
       "localizations" : {
         "en" : {
@@ -2037,6 +2047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Textes marqués à revoir dans leur catalogue"
+          }
+        }
+      }
+    },
+    "Texts that have a translation, whatever the filter or the search" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Textes qui ont une traduction, quels que soient le filtre et la recherche"
           }
         }
       }

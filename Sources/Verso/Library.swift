@@ -154,7 +154,8 @@ nonisolated struct Library: Sendable {
         return [Self.mainLanguage] + all.subtracting([Self.mainLanguage]).sorted()
     }
 
-    @concurrent static func load(_ projects: [Project], saved: SavedState) async -> Library {
+    /// progress is told how many projects are read, after each one.
+    @concurrent static func load(_ projects: [Project], saved: SavedState, progress: @MainActor @Sendable (Int) -> Void = { _ in }) async -> Library {
         var library = Library()
         library.language = saved.language
         library.accepted = saved.accepted
@@ -162,9 +163,12 @@ nonisolated struct Library: Sendable {
         library.acceptedTerms = saved.acceptedTerms ?? []
         await withTaskGroup(of: ([FileRecord], [Failure]).self) { group in
             for project in projects { group.addTask { read(project) } }
+            var read = 0
             for await (records, failures) in group {
                 for record in records { library.records[record.path] = record }
                 library.failures += failures
+                read += 1
+                await progress(read)
             }
         }
         library.rebuild()

@@ -153,6 +153,15 @@ Acceptance:
 - [self] A listed project is shown; one that isn't in the list is added only after I agree.
 Status: done
 
+### S-020 How much is translated
+As the user, I see how much of each project is translated, and the bar moves as I save.
+Screens: texts, project
+Acceptance:
+- [unit] 100% shows only when nothing is left.
+- [self] A saved translation and its undo change the project's completion; a search doesn't.
+- [snap] A ring per project in the sidebar, a bar under the list.
+Status: done
+
 ## Later
 - Other languages' own rules (LogKit already has German and Spanish: picked in the toolbar since M1).
 - Models running on this Mac through oMLX.

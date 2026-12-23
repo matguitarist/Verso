@@ -99,6 +99,10 @@ final class AppModel {
     private(set) var counts: [TextFilter: Int] = [:]
     /// Texts to look at, per project path.
     private(set) var toFix: [String: Int] = [:]
+    /// How much of each project is translated, per project path.
+    private(set) var translated: [String: Completion] = [:]
+    /// How many projects the load under way has read.
+    private(set) var projectsRead = 0
     /// Goes up when the list must draw again.
     private(set) var revision = 0
 
@@ -178,7 +182,8 @@ final class AppModel {
     func load() async {
         saveDraft()
         isLoading = true
-        let loaded = await Library.load(projects, saved: saved)
+        projectsRead = 0
+        let loaded = await Library.load(projects, saved: saved) { self.projectsRead = $0 }
         library = loaded
         isLoading = false
         hasLoaded = true
@@ -289,9 +294,19 @@ final class AppModel {
 
     private func countProblems() {
         var toFix: [String: Int] = [:]
-        for row in library.rows where !row.problems.isDisjoint(with: [.missing, .punctuation, .placeholders]) { toFix[row.project.path, default: 0] += 1 }
+        var translated: [String: Completion] = [:]
+        for row in library.rows {
+            translated[row.project.path, default: Completion()].add(isDone: !row.problems.contains(.missing))
+            if !row.problems.isDisjoint(with: [.missing, .punctuation, .placeholders]) { toFix[row.project.path, default: 0] += 1 }
+        }
         self.toFix = toFix
+        self.translated = translated
     }
+
+    /// Every project together.
+    var completion: Completion { translated.values.reduce(Completion(), +) }
+    /// The project shown, or all of them.
+    var scopeCompletion: Completion { scopePath.map { translated[$0] ?? Completion() } ?? completion }
 
     /// The one text being edited, or nil with none or several selected.
     var current: TextRow? { selection.count == 1 ? selection.first.flatMap(library.row) : nil }
