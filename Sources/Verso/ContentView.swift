@@ -46,6 +46,14 @@ struct ContentView: View {
         } message: { _ in
             Text("The project and its files stay on your Mac.")
         }
+        .alert("Add “\(model.folderToAdd?.lastPathComponent ?? "")” to Verso?",
+               isPresented: Binding(get: { model.folderToAdd != nil }, set: { if !$0 { model.folderToAdd = nil } }), presenting: model.folderToAdd) { folder in
+            Button("Add") { Task { await model.add([folder]) } }
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
+            Text("This project isn’t in the list yet. Verso changes only the texts you edit.")
+        }
+        .onOpenURL { model.open(link: $0) }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in model.checkFiles() }
         .task {
             if TestRun.isSeeded() { await SeedData.fill(model) } else { await model.load() }

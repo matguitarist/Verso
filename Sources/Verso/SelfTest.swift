@@ -17,6 +17,29 @@ extension SelfTest {
             let again = AppModel(store: Store.url, log: model.log)
             check("the projects are still there after a restart", again.projects == model.projects)
 
+            // S-019
+            func link(_ folder: URL) -> URL {
+                var link = URLComponents(string: "verso://project")!
+                link.queryItems = [URLQueryItem(name: "path", value: folder.path(percentEncoded: false))]
+                return link.url!
+            }
+            let lighthouse = model.projects[1]
+            model.search = "boat"
+            model.open(link: link(lighthouse.url))
+            check("a link shows its project's texts", model.sidebar == .project(lighthouse.path) && model.search.isEmpty && !model.visible.isEmpty && model.folderToAdd == nil)
+            let other = Store.url.deletingLastPathComponent()
+            model.sidebar = .all
+            model.open(link: URL(string: "verso://project?path=/tmp/no-such-project")!)
+            check("a link to a folder that's gone says so", model.notice != nil && model.sidebar == .all)
+            model.notice = nil
+            let unlisted = other.appending(path: "Verso-unlisted \(UUID().uuidString)", directoryHint: .isDirectory)
+            try? FileManager.default.createDirectory(at: unlisted, withIntermediateDirectories: true)
+            model.open(link: link(unlisted))
+            check("a link to a new project asks first", model.folderToAdd?.lastPathComponent == unlisted.lastPathComponent && model.projects.count == 2)
+            model.folderToAdd = nil
+            try? FileManager.default.removeItem(at: unlisted)
+            check("other links are left alone", ProjectLink.folder(in: URL(string: "https://example.com/project?path=/tmp")!) == nil && ProjectLink.folder(in: URL(string: "verso://project")!) == nil)
+
             // S-002, S-004
             pick("Add a boat")
             model.draft = "Ajouter un bateau"

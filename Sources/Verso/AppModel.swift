@@ -115,6 +115,8 @@ final class AppModel {
     var showReplace = false
     var projectToRemove: Project?
     var projectForTone: Project?
+    /// A folder a link named, to add to the list if the person agrees.
+    var folderToAdd: URL?
     var batch: ClaudeBatch?
     var termToEdit: Term?
     /// Words that finish the one being typed.
@@ -227,7 +229,7 @@ final class AppModel {
     }
 
     /// The path with its links followed, as the files inside give theirs.
-    nonisolated private static func realPath(_ url: URL) -> String {
+    nonisolated static func realPath(_ url: URL) -> String {
         guard let path = realpath(url.path(percentEncoded: false), nil) else { return url.path }
         defer { free(path) }
         return String(cString: path)

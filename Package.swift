@@ -6,15 +6,15 @@ let package = Package(
     platforms: [.macOS("26.4")],
     dependencies: [
         // Sparkle updates, the language picker, the Help window and window behavior, shared by my Mac apps. Brings Sparkle.
-        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.4.1"),
+        .package(url: "https://github.com/matguitarist/AppShellKit", from: "0.5.0"),
         // The app's own log and its viewer.
-        .package(url: "https://github.com/matguitarist/LogKit", from: "0.7.0"),
+        .package(url: "https://github.com/matguitarist/LogKit", from: "0.8.0"),
         // The self-test's and snapshots' plumbing.
-        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.3.1"),
+        .package(url: "https://github.com/matguitarist/AppTestKit", from: "0.4.0"),
         // The list of projects in one JSON file.
-        .package(url: "https://github.com/matguitarist/FileKit", from: "0.4.0"),
+        .package(url: "https://github.com/matguitarist/FileKit", from: "0.5.0"),
         // The verso command and its MCP server, over a socket only this user can open.
-        .package(url: "https://github.com/matguitarist/AgentKit", from: "0.2.0"),
+        .package(url: "https://github.com/matguitarist/AgentKit", from: "0.3.0"),
     ],
     targets: [
         // Reads and writes text catalogs, remembers translations, checks French. No SwiftUI.
@@ -22,6 +22,7 @@ let package = Package(
         .executableTarget(
             name: "Verso",
             dependencies: ["TextCatalogKit",
+                           .product(name: "AppShellDesign", package: "AppShellKit"),
                            .product(name: "AppShellUpdates", package: "AppShellKit"),
                            .product(name: "LogKitUI", package: "LogKit"),
                            .product(name: "AppTestKit", package: "AppTestKit"),

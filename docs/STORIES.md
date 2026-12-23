@@ -147,6 +147,12 @@ Acceptance:
 - [unit] Finds the key in Swift, Kotlin, C# and GDScript.
 Status: done
 
+### S-019 A link to a project
+As the user, I open a project's texts from Slipway with `verso://project?path=<folder>`.
+Acceptance:
+- [self] A listed project is shown; one that isn't in the list is added only after I agree.
+Status: done
+
 ## Later
 - Other languages' own rules (LogKit already has German and Spanish: picked in the toolbar since M1).
 - Models running on this Mac through oMLX.

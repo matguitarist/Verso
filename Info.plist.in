@@ -18,5 +18,9 @@
 <key>SUPublicEDKey</key><string>kxLuSum+XoQEeIWDde/3So2a59c6WGfRAfDL+PHuE/Q=</string>
 <key>SUEnableInstallerLauncherService</key><false/>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleURLTypes</key><array><dict>
+<key>CFBundleURLName</key><string>com.mathieuares.verso.project</string>
+<key>CFBundleURLSchemes</key><array><string>verso</string></array>
+</dict></array>
 <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
 </dict></plist>
