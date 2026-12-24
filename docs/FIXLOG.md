@@ -14,3 +14,7 @@ Rule: test typing through the real text view (`insertText`), not by setting the 
 ### Verso would have quit when a file changed outside (0.3.0, before release)
 `records[path]?.modified = records[path]?.modifiedOnDisk` reads the library while changing it, which Swift stops at run time, not at build time.
 Rule: read into a constant first when both sides of an assignment go through the same observed property.
+
+### The app didn't compile on GitHub (0.6.0)
+A counter named `read` hid the `read(_:)` function called one line above it. Swift 6.4 on this Mac accepts that, Swift 6.3 on GitHub doesn't.
+Rule: don't give a local variable the name of a function used in the same scope.

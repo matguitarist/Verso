@@ -171,12 +171,12 @@ nonisolated struct Library: Sendable {
         library.verified = saved.verified ?? []
         await withTaskGroup(of: ([FileRecord], [Failure]).self) { group in
             for project in projects { group.addTask { read(project) } }
-            var read = 0
+            var finished = 0
             for await (records, failures) in group {
                 for record in records { library.records[record.path] = record }
                 library.failures += failures
-                read += 1
-                await progress(read)
+                finished += 1
+                await progress(finished)
             }
         }
         library.rebuild()
